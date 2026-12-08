@@ -1,159 +1,669 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex,nofollow">
-<title>GATE MESSAGE | サービス終了のお知らせ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102c22">
+<title>GATE MAHJONG</title>
 <style>
-* {
-  box-sizing: border-box;
+:root {
+  --green:#123d2d;
+  --green2:#1c6045;
+  --gold:#d7b66b;
+  --white:#f8f7f1;
+  --dark:#101b18;
 }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  font-family: "Noto Sans JP", sans-serif;
-  background: #080d1b;
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
+*{box-sizing:border-box}
+body{
+  margin:0;background:#101b18;color:#fff;
+  font-family:"Yu Gothic",Meiryo,sans-serif;
 }
-
-.container {
-  width: 100%;
-  max-width: 680px;
-  text-align: center;
+button,select{font:inherit}
+button{cursor:pointer}
+header{
+  height:65px;padding:0 22px;display:flex;
+  align-items:center;justify-content:space-between;
+  background:#0b1712;border-bottom:1px solid #345344;
 }
-
-.logo {
-  font-size: 13px;
-  letter-spacing: 5px;
-  color: #8d9bb9;
-  font-weight: 700;
-  margin-bottom: 55px;
+.logo{font-size:22px;font-weight:900;letter-spacing:2px}
+.logo span{color:var(--gold)}
+header small{color:#aebdb3}
+.screen{display:none;min-height:calc(100vh - 65px)}
+.screen.active{display:block}
+.menu{
+  max-width:850px;margin:40px auto;padding:25px;
 }
-
-.icon {
-  width: 76px;
-  height: 76px;
-  margin: 0 auto 28px;
-  border: 1px solid #34415d;
-  border-radius: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 34px;
-  background: #111b31;
+.hero{text-align:center;margin:40px 0}
+.hero h1{font-size:44px;letter-spacing:4px;margin:0}
+.hero h1 span{color:var(--gold)}
+.hero p{color:#b8c8bd}
+.panel{
+  background:#182a22;border:1px solid #385746;
+  border-radius:15px;padding:24px;margin:18px 0;
 }
-
-h1 {
-  font-size: clamp(25px, 5vw, 38px);
-  margin: 0 0 18px;
-  letter-spacing: 2px;
+.panel h2{margin-top:0;color:var(--gold)}
+.modes{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
 }
-
-.status {
-  display: inline-block;
-  border: 1px solid #a47b46;
-  color: #e8b875;
-  padding: 7px 17px;
-  border-radius: 30px;
-  font-size: 12px;
-  margin-bottom: 30px;
-  letter-spacing: 2px;
+.mode{
+  background:#203c2e;border:1px solid #496b54;
+  color:white;border-radius:12px;padding:20px 8px;
+  min-height:110px;
 }
-
-.description {
-  color: #b4bfd2;
-  line-height: 2.2;
-  font-size: 14px;
+.mode.selected{border:2px solid var(--gold);background:#31563d}
+.mode strong{display:block;font-size:18px;margin-bottom:8px}
+.mode small{color:#c5d4c8}
+select{
+  background:#10251b;color:white;border:1px solid #52745c;
+  border-radius:8px;padding:12px;width:100%;
 }
-
-.notice {
-  margin-top: 38px;
-  padding: 25px;
-  border: 1px solid #283650;
-  border-radius: 14px;
-  background: #101a2c;
+.primary{
+  border:0;border-radius:10px;padding:15px 25px;
+  background:var(--gold);color:#211b0e;font-weight:bold;
 }
-
-.notice-label {
-  color: #8496b5;
-  font-size: 11px;
-  letter-spacing: 3px;
+.primary:hover{filter:brightness(1.1)}
+.start{width:100%;margin-top:20px;font-size:18px}
+.secondary{
+  border:1px solid #718879;background:#253a2d;
+  color:white;border-radius:8px;padding:10px 16px;
 }
-
-.date {
-  font-size: 27px;
-  font-weight: 800;
-  margin-top: 12px;
-  letter-spacing: 2px;
+#game{padding:12px;max-width:1250px;margin:auto}
+.game-top{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;flex-wrap:wrap;margin-bottom:10px;
 }
-
-.date small {
-  font-size: 14px;
-  color: #9eabc1;
+.status{display:flex;gap:10px;flex-wrap:wrap}
+.status span{
+  background:#1d3026;border:1px solid #3d5d48;
+  padding:8px 12px;border-radius:7px;font-size:13px;
 }
-
-.footer {
-  margin-top: 55px;
-  padding-top: 22px;
-  border-top: 1px solid #263249;
-  color: #78869f;
-  font-size: 11px;
-  line-height: 2;
+.table{
+  position:relative;background:
+  radial-gradient(ellipse at center,#267653 0%,#15563b 55%,#0c3928 100%);
+  border:10px solid #553c26;border-radius:25px;
+  min-height:510px;padding:15px;
+  box-shadow:0 10px 35px #0009,inset 0 0 35px #092d1e;
 }
-
-.company {
-  color: #c2cce0;
-  letter-spacing: 3px;
-  margin-top: 8px;
+.center{
+  position:absolute;left:50%;top:50%;
+  transform:translate(-50%,-50%);
+  width:180px;text-align:center;
+  background:#0c3a28bb;border:1px solid #72a486;
+  border-radius:12px;padding:12px;
+}
+.center strong{display:block;font-size:23px;color:#f2d68d}
+.center small{display:block;color:#d5e6d9;margin:5px}
+.player{
+  position:relative;text-align:center;
+  padding:8px;margin:5px auto;
+}
+.player-name{font-weight:bold;color:#f5dc9b}
+.player-score{font-size:13px;color:#d4e2d7}
+.opponents{
+  display:flex;justify-content:space-around;
+  align-items:flex-start;gap:5px;
+}
+.opponents .player{min-width:100px}
+.river{
+  display:flex;flex-wrap:wrap;justify-content:center;
+  gap:2px;max-width:300px;margin:5px auto;
+}
+.tile{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:31px;height:43px;background:#f8f5e9;
+  color:#20231f;border-radius:4px;
+  border:1px solid #c4bca6;
+  box-shadow:0 2px 2px #0005;
+  font-size:24px;font-weight:bold;
+  user-select:none;
+}
+.tile.red{color:#d22}
+.tile.blue{color:#1769aa}
+.tile.green{color:#138347}
+.tile.back{
+  background:linear-gradient(135deg,#315d86,#193d63);
+  border:1px solid #9bb3cc;color:white;
+}
+.river .tile{width:24px;height:32px;font-size:18px}
+.hand{
+  display:flex;justify-content:center;flex-wrap:wrap;
+  gap:3px;padding:10px 3px;
+}
+.hand .tile{width:clamp(23px,4vw,42px);height:58px;
+  font-size:clamp(19px,3vw,30px);cursor:pointer}
+.hand .tile:hover{transform:translateY(-7px)}
+.hand .tile.selected{transform:translateY(-10px);border:3px solid var(--gold)}
+.actions{
+  display:flex;justify-content:center;flex-wrap:wrap;
+  gap:8px;margin:12px 0;
+}
+.actions button{
+  min-width:85px;border:1px solid #a18a54;
+  background:#273d2e;color:#fff;padding:11px 16px;
+  border-radius:8px;font-weight:bold;
+}
+.actions button:disabled{opacity:.35;cursor:not-allowed}
+.actions .win{background:#a43b32;border:0}
+.notice{
+  text-align:center;min-height:30px;color:#ffe2a0;
+  font-weight:bold;padding:5px;
+}
+.log{
+  background:#14251c;border:1px solid #3a5845;
+  border-radius:9px;padding:10px;margin-top:12px;
+  max-height:100px;overflow:auto;font-size:12px;color:#c7d5cb;
+}
+.log div{padding:2px}
+.result{
+  text-align:center;padding:30px 10px;
+}
+.result h2{font-size:30px;color:var(--gold)}
+.result .score{font-size:42px;font-weight:bold}
+.hidden{display:none!important}
+@media(max-width:650px){
+ .menu{margin:15px auto;padding:12px}
+ .hero h1{font-size:32px}
+ .modes{grid-template-columns:1fr}
+ .mode{min-height:70px;padding:12px}
+ .table{min-height:480px;padding:7px;border-width:6px}
+ .center{width:125px;padding:7px;font-size:12px}
+ .center strong{font-size:18px}
+ .tile{width:24px;height:36px;font-size:19px}
+ .hand .tile{height:48px}
+ .opponents .player{min-width:75px}
+ .river{max-width:145px}
+ header{padding:0 12px}
 }
 </style>
 </head>
-
 <body>
-<main class="container">
 
-  <div class="logo">GATE SQUARE</div>
+<header>
+ <div class="logo">GATE <span>MAHJONG</span></div>
+ <small>JAPANESE RIICHI MAHJONG</small>
+</header>
 
-  <div class="icon">✉</div>
+<section id="menu" class="screen active">
+ <div class="menu">
+  <div class="hero">
+   <h1>GATE <span>MAHJONG</span></h1>
+   <p>本格的な日本式リーチ麻雀を楽しもう。</p>
+  </div>
+  <div class="panel">
+   <h2>対局モードを選択</h2>
+   <div class="modes">
+    <button class="mode selected" data-mode="sanma">
+     <strong>三人東風戦</strong><small>3 PLAYERS</small>
+    </button>
+    <button class="mode" data-mode="tonpu">
+     <strong>四人東風戦</strong><small>4 PLAYERS</small>
+    </button>
+    <button class="mode" data-mode="hanchan">
+     <strong>四人半荘戦</strong><small>4 PLAYERS</small>
+    </button>
+   </div>
+  </div>
+  <div class="panel">
+   <h2>CPUの強さ</h2>
+   <select id="difficulty">
+    <option value="1">初級 - 初めての麻雀</option>
+    <option value="2" selected>中級 - 基本的な判断</option>
+    <option value="3">上級 - より高度な判断</option>
+   </select>
+   <button class="primary start" id="start">対局開始</button>
+  </div>
+  <div class="panel">
+   <h2>ゲームについて</h2>
+   <p>・ゲストプレイ可能</p>
+   <p>・CPUと対戦</p>
+   <p>・三人麻雀、四人麻雀に対応</p>
+   <p>・対局終了後に結果を表示</p>
+  </div>
+ </div>
+</section>
 
-  <div class="status">SERVICE SUSPENDED</div>
+<section id="game" class="screen">
+ <div class="game-top">
+  <div class="status">
+   <span id="modeLabel">四人東風戦</span>
+   <span id="roundLabel">東1局</span>
+   <span id="wallLabel">残り牌</span>
+  </div>
+  <button class="secondary" id="back">メニューへ</button>
+ </div>
 
-  <h1>GATE MESSAGE</h1>
+ <div class="table">
+  <div class="opponents" id="opponents"></div>
+  <div class="center">
+   <strong id="centerRound">東一局</strong>
+   <small id="centerHonba">0本場</small>
+   <small id="centerPoints">供託 0</small>
+   <small id="centerWall">牌山 0枚</small>
+  </div>
+  <div id="playerArea" class="player">
+   <div class="player-name">あなた</div>
+   <div class="player-score" id="myScore"></div>
+   <div class="river" id="myRiver"></div>
+  </div>
+ </div>
 
-  <p class="description">
-    GATE MESSAGEをご利用いただき、<br>
-    誠にありがとうございます。<br><br>
+ <div class="notice" id="notice">あなたの番です</div>
+ <div class="hand" id="hand"></div>
+ <div class="actions">
+  <button id="discardBtn" class="win">打牌</button>
+  <button id="riichiBtn">リーチ</button>
+  <button id="tsumoBtn" class="win" disabled>ツモ</button>
+  <button id="ronBtn" class="win" disabled>ロン</button>
+  <button id="sortBtn">手牌整理</button>
+ </div>
+ <div class="log" id="log"></div>
+</section>
 
-    現在、本サービスは利用を休止しております。<br>
-    また、サービスの終了に伴い、<br>
-    2026年12月31日をもって正式に廃止いたします。
-  </p>
+<section id="resultScreen" class="screen">
+ <div class="menu">
+  <div class="panel result">
+   <h2 id="resultTitle">対局終了</h2>
+   <div id="resultMessage"></div>
+   <div class="score" id="finalScore"></div>
+   <p id="resultDetail"></p>
+   <button class="primary start" id="again">もう一度対局</button>
+   <button class="secondary" id="resultMenu">メニューに戻る</button>
+  </div>
+ </div>
+</section>
 
-  <section class="notice">
-    <div class="notice-label">SERVICE TERMINATION DATE</div>
-    <div class="date">
-      2026.12.31 <small>THU</small>
-    </div>
-  </section>
+<script>
+"use strict";
 
-  <p class="description">
-    長らくご利用いただきました皆様に、<br>
-    心より御礼申し上げます。
-  </p>
+const $ = id => document.getElementById(id);
 
-  <footer class="footer">
-    <div>GATE SQUARE OFFICIAL SERVICE</div>
-    <div class="company">GATE SQUARE</div>
-    <div>© 2026 GATE SQUARE. All Rights Reserved.</div>
-  </footer>
+const SUITS = ["m","p","s","z"];
+const HONORS = ["東","南","西","北","白","發","中"];
+const SYMBOLS = {
+ m:["","一","二","三","四","五","六","七","八","九"],
+ p:["","①","②","③","④","⑤","⑥","⑦","⑧","⑨"],
+ s:["","１","２","３","４","５","６","７","８","９"]
+};
+const RED_IDS = [4,13,22];
 
-</main>
+let game = null;
+let selectedMode = "sanma";
+let busy = false;
+let selectedTile = -1;
+
+document.querySelectorAll(".mode").forEach(btn=>{
+ btn.onclick=()=>{
+  document.querySelectorAll(".mode").forEach(x=>x.classList.remove("selected"));
+  btn.classList.add("selected");
+  selectedMode=btn.dataset.mode;
+ };
+});
+
+function makeTile(id,red=false){
+ return {id,red};
+}
+function tileName(t){
+ const id=t.id;
+ if(id>=27)return HONORS[id-27];
+ const suit=SUITS[Math.floor(id/9)];
+ const n=id%9+1;
+ if(t.red)return "赤"+n;
+ return SYMBOLS[suit][n];
+}
+function tileClass(t){
+ if(t.id>=27)return t.id>=31?"red":"";
+ if(t.id<9)return "blue";
+ if(t.id<18)return "red";
+ return "green";
+}
+function sortHand(hand){
+ hand.sort((a,b)=>a.id-b.id || Number(a.red)-Number(b.red));
+}
+function createWall(mode){
+ const wall=[];
+ for(let id=0;id<34;id++){
+  if(mode==="sanma" && id>=1 && id<=7)continue;
+  for(let n=0;n<4;n++){
+   const red=RED_IDS.includes(id)&&n===0;
+   wall.push(makeTile(id,red));
+  }
+ }
+ for(let i=wall.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [wall[i],wall[j]]=[wall[j],wall[i]];
+ }
+ return wall;
+}
+function startGame(){
+ const mode=selectedMode;
+ const count=mode==="sanma"?3:4;
+ const wall=createWall(mode);
+ const players=[];
+ for(let i=0;i<count;i++){
+  players.push({
+   name:i===0?"あなた":"CPU "+i,
+   hand:[],river:[],score:25000,
+   riichi:false,closed:true,wind:i,
+   melds:[],folded:false
+  });
+ }
+ for(let r=0;r<13;r++){
+  for(let p=0;p<count;p++)players[p].hand.push(wall.pop());
+ }
+ players[0].hand.push(wall.pop());
+ players.forEach(p=>sortHand(p.hand));
+ game={
+  mode,count,players,wall,turn:0,round:0,
+  dealer:0,honba:0,kyotaku:0,
+  lastDiscard:null,finished:false,
+  difficulty:Number($("difficulty").value),
+  lastDraw:null,rounds:mode==="hanchan"?8:4
+ };
+ $("modeLabel").textContent=
+  mode==="sanma"?"三人東風戦":
+  mode==="tonpu"?"四人東風戦":"四人半荘戦";
+ $("menu").classList.remove("active");
+ $("resultScreen").classList.remove("active");
+ $("game").classList.add("active");
+ log("対局を開始しました。");
+ log("あなたは東家です。");
+ $("notice").textContent="あなたの番です。牌を選んで打牌してください。";
+ render();
+}
+function log(text){
+ const el=document.createElement("div");
+ el.textContent="・"+text;
+ $("log").prepend(el);
+}
+function roundName(){
+ const names=["東","南","西","北"];
+ const wind=Math.floor(game.round/game.count);
+ const hand=game.round%game.count+1;
+ return names[Math.min(wind,3)]+hand+"局";
+}
+function render(){
+ if(!game)return;
+ const me=game.players[0];
+ $("roundLabel").textContent=roundName();
+ $("centerRound").textContent=roundName();
+ $("centerHonba").textContent=game.honba+"本場";
+ $("centerPoints").textContent="供託 "+game.kyotaku;
+ $("wallLabel").textContent="残り "+game.wall.length+"枚";
+ $("centerWall").textContent="牌山 "+game.wall.length+"枚";
+ $("myScore").textContent="持ち点 "+me.score.toLocaleString()+"点";
+ $("myRiver").innerHTML="";
+ me.river.forEach(t=>addTile($("myRiver"),t,false));
+
+ const others=$("opponents");
+ others.innerHTML="";
+ for(let i=1;i<game.count;i++){
+  const p=game.players[i];
+  const div=document.createElement("div");
+  div.className="player";
+  const name=document.createElement("div");
+  name.className="player-name";
+  name.textContent=p.name;
+  const score=document.createElement("div");
+  score.className="player-score";
+  score.textContent=p.score.toLocaleString()+"点";
+  const backs=document.createElement("div");
+  backs.className="hand";
+  for(let n=0;n<p.hand.length;n++){
+   const tile=document.createElement("span");
+   tile.className="tile back";
+   tile.textContent="◆";
+   backs.append(tile);
+  }
+  const river=document.createElement("div");
+  river.className="river";
+  p.river.forEach(t=>addTile(river,t,false));
+  div.append(name,score,backs,river);
+  others.append(div);
+ }
+ const hand=$("hand");
+ hand.innerHTML="";
+ me.hand.forEach((t,i)=>{
+  const el=document.createElement("span");
+  el.className="tile "+tileClass(t);
+  if(i===selectedTile)el.classList.add("selected");
+  el.textContent=tileName(t);
+  el.onclick=()=>{
+   if(game.turn!==0||busy)return;
+   selectedTile=i;
+   render();
+  };
+  hand.append(el);
+ });
+ $("discardBtn").disabled=game.turn!==0||busy;
+ $("riichiBtn").disabled=game.turn!==0||busy||!canRiichi(me);
+ $("tsumoBtn").disabled=game.turn!==0||!isWinning(me.hand,me.melds).win;
+ $("ronBtn").disabled=true;
+}
+function addTile(parent,t,clickable){
+ const el=document.createElement("span");
+ el.className="tile "+tileClass(t);
+ el.textContent=tileName(t);
+ parent.append(el);
+}
+function canRiichi(player){
+ if(!player.closed||player.riichi||player.score<1000||game.wall.length<4)return false;
+ return isTenpai(player.hand);
+}
+function isTenpai(hand){
+ if(hand.length%3!==1)return false;
+ for(let id=0;id<34;id++){
+  if(game.mode==="sanma"&&id>=1&&id<=7)continue;
+  const test=[...hand,makeTile(id)];
+  if(isWinning(test,[]).win)return true;
+ }
+ return false;
+}
+function countsOf(hand){
+ const c=Array(34).fill(0);
+ hand.forEach(t=>c[t.id]++);
+ return c;
+}
+function isWinning(hand,melds=[]){
+ if((hand.length-2)%3!==0)return {win:false};
+ const c=countsOf(hand);
+ const needed=(hand.length-2)/3;
+ for(let i=0;i<34;i++){
+  if(c[i]>=2){
+   c[i]-=2;
+   if(canMeld(c,needed)){
+    c[i]+=2;
+    return {win:true,pair:i};
+   }
+   c[i]+=2;
+  }
+ }
+ return {win:false};
+}
+function canMeld(c,needed){
+ let first=c.findIndex(n=>n>0);
+ if(first===-1)return needed===0;
+ if(needed<=0)return false;
+ if(c[first]>=3){
+  c[first]-=3;
+  if(canMeld(c,needed-1)){c[first]+=3;return true;}
+  c[first]+=3;
+ }
+ if(first<27&&first%9<=6&&
+    c[first+1]>0&&c[first+2]>0){
+  c[first]--;c[first+1]--;c[first+2]--;
+  if(canMeld(c,needed-1)){
+   c[first]++;c[first+1]++;c[first+2]++;
+   return true;
+  }
+  c[first]++;c[first+1]++;c[first+2]++;
+ }
+ return false;
+}
+function hasYaku(hand,winTile){
+ const ids=hand.map(t=>t.id);
+ const allSimple=ids.every(id=>id<27&&id%9>=1&&id%9<=7);
+ if(allSimple)return {han:1,name:"断么九"};
+ const c=countsOf(hand);
+ for(let id=31;id<=33;id++){
+  if(c[id]>=3)return {han:1,name:"役牌"};
+ }
+ if(c[27]>=3)return {han:1,name:"場風・東"};
+ return {han:0,name:"役なし"};
+}
+function canWin(hand){
+ if(!isWinning(hand,[]).win)return false;
+ return hasYaku(hand).han>0;
+}
+function discard(){
+ if(game.turn!==0||busy)return;
+ const me=game.players[0];
+ if(selectedTile<0)selectedTile=me.hand.length-1;
+ const t=me.hand.splice(selectedTile,1)[0];
+ me.river.push(t);
+ selectedTile=-1;
+ game.lastDiscard={tile:t,player:0};
+ log("あなた："+tileName(t)+"を打牌");
+ nextTurn();
+ render();
+}
+function declareRiichi(){
+ const me=game.players[0];
+ if(!canRiichi(me))return;
+ me.riichi=true;
+ me.score-=1000;
+ game.kyotaku++;
+ log("あなたがリーチ！");
+ render();
+}
+function drawTile(player){
+ if(game.wall.length===0)return false;
+ const t=game.wall.pop();
+ player.hand.push(t);
+ sortHand(player.hand);
+ if(player===game.players[0])game.lastDraw=t;
+ return true;
+}
+function nextTurn(){
+ if(game.finished)return;
+ if(game.wall.length===0){
+  endGame("流局");
+  return;
+ }
+ game.turn=(game.turn+1)%game.count;
+ if(game.turn===0){
+  if(!drawTile(game.players[0])){
+   endGame("流局");return;
+  }
+  $("notice").textContent="あなたの番です。";
+  render();
+ }else{
+  cpuTurn();
+ }
+}
+function cpuTurn(){
+ if(busy)return;
+ busy=true;
+ const player=game.players[game.turn];
+ $("notice").textContent=player.name+"が考えています...";
+ setTimeout(()=>{
+  if(game.finished)return;
+  if(!drawTile(player)){
+   busy=false;endGame("流局");return;
+  }
+  const index=chooseDiscard(player);
+  const t=player.hand.splice(index,1)[0];
+  player.river.push(t);
+  log(player.name+"："+tileName(t)+"を打牌");
+  game.lastDiscard={tile:t,player:game.turn};
+  busy=false;
+  nextTurn();
+  render();
+ },500+Math.random()*700);
+}
+function chooseDiscard(player){
+ const c=countsOf(player.hand);
+ let best=0,bestScore=-999;
+ for(let i=0;i<player.hand.length;i++){
+  const id=player.hand[i].id;
+  let score=0;
+  if(c[id]>=2)score+=2;
+  if(id<27){
+   const rank=id%9;
+   if(rank>0&&c[id-1])score+=1;
+   if(rank<8&&c[id+1])score+=1;
+   if(rank>1&&c[id-2])score+=0.5;
+   if(rank<7&&c[id+2])score+=0.5;
+   if(rank===0||rank===8)score-=0.5;
+  }
+  if(id>=27&&c[id]===1)score-=1;
+  if(player.riichi)score+=Math.random()*2;
+  score+=Math.random()*(game.difficulty===1?2:game.difficulty===2?1:0.3);
+  if(score>bestScore){bestScore=score;best=i;}
+ }
+ return best;
+}
+function tsumo(){
+ const me=game.players[0];
+ if(game.turn!==0||!canWin(me.hand)){
+  $("notice").textContent="まだツモ和了できません。";
+  return;
+ }
+ const yaku=hasYaku(me.hand);
+ finishWin(0,yaku,"ツモ");
+}
+function finishWin(winner,yaku,method){
+ game.finished=true;
+ const p=game.players[winner];
+ const base= yaku.han===1?1000:yaku.han===2?2000:yaku.han===3?4000:8000;
+ const payment=game.count===3?Math.round(base*1.5):base;
+ if(winner===0){
+  p.score+=payment*(game.count-1);
+  $("resultTitle").textContent="あなたの和了！";
+  $("resultMessage").textContent=method+"　"+yaku.name;
+  $("finalScore").textContent="+"+(payment*(game.count-1)).toLocaleString()+"点";
+ }else{
+  p.score+=payment;
+  $("resultTitle").textContent=p.name+"の和了";
+  $("resultMessage").textContent=method;
+  $("finalScore").textContent="和了";
+ }
+ $("resultDetail").textContent="役："+yaku.name+" / "+yaku.han+"翻（簡易計算）";
+ showResult();
+}
+function endGame(reason){
+ game.finished=true;
+ $("resultTitle").textContent=reason;
+ $("resultMessage").textContent="対局が終了しました。";
+ const me=game.players[0];
+ $("finalScore").textContent=me.score.toLocaleString()+"点";
+ $("resultDetail").textContent=game.players.map(p=>p.name+"："+p.score.toLocaleString()+"点").join(" / ");
+ showResult();
+}
+function showResult(){
+ $("game").classList.remove("active");
+ $("resultScreen").classList.add("active");
+}
+function sortButton(){
+ sortHand(game.players[0].hand);
+ selectedTile=-1;
+ render();
+}
+$("start").onclick=startGame;
+$("discardBtn").onclick=discard;
+$("riichiBtn").onclick=declareRiichi;
+$("tsumoBtn").onclick=tsumo;
+$("sortBtn").onclick=sortButton;
+$("back").onclick=()=>{
+ game=null;
+ $("game").classList.remove("active");
+ $("menu").classList.add("active");
+};
+$("resultMenu").onclick=()=>{
+ game=null;
+ $("resultScreen").classList.remove("active");
+ $("menu").classList.add("active");
+};
+$("again").onclick=startGame;
+</script>
 </body>
 </html>
