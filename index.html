@@ -3,7 +3,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#10291d">
 <title>GATE MAHJONG</title>
 <link rel="stylesheet" href="style.css">
@@ -15,12 +15,13 @@
   <div class="header-right">JAPANESE RIICHI MAHJONG</div>
 </header>
 
-<!-- MENU -->
+<!-- メニュー -->
 <section id="menu" class="screen active">
   <div class="menu">
     <div class="hero">
       <h1>GATE <span>MAHJONG</span></h1>
       <p>本格日本式リーチ麻雀</p>
+      <p>LOGIN FREE / CPU MATCH</p>
     </div>
 
     <div class="panel">
@@ -49,28 +50,28 @@
         <option value="3">上級</option>
       </select>
 
-      <h2 style="margin-top:24px">初期持ち点</h2>
-      <select id="points">
-        <option value="standard" selected>標準ルール</option>
-        <option value="custom">四人25,000点・三人35,000点</option>
+      <h2 style="margin-top:20px">赤ドラ</h2>
+      <select id="redDora">
+        <option value="on" selected>あり</option>
+        <option value="off">なし</option>
       </select>
 
-      <button class="primary start" id="start">
-        対局開始
-      </button>
+      <button class="primary start" id="start">対局開始</button>
     </div>
 
     <div class="panel">
-      <h2>GATE MAHJONGについて</h2>
-      <p>・CPUとの対局専用</p>
-      <p>・三人麻雀、四人麻雀に対応</p>
-      <p>・役判定と点数計算エンジン搭載</p>
-      <p>・ログイン不要、無料でプレイ</p>
+      <h2>GATE MAHJONG</h2>
+      <p>・ログイン不要</p>
+      <p>・三人東風戦 / 四人東風戦 / 四人半荘戦</p>
+      <p>・CPU対局</p>
+      <p>・手牌選択 / リーチ / ツモ / ロン</p>
+      <p>・チー / ポン / 暗槓 / 加槓 / 北抜き</p>
+      <p>・対局結果と持ち点の確認</p>
     </div>
   </div>
 </section>
 
-<!-- GAME -->
+<!-- 対局画面 -->
 <section id="game" class="screen">
 
   <div class="game-top">
@@ -84,7 +85,6 @@
   </div>
 
   <div class="table">
-
     <div id="opponents" class="opponents"></div>
 
     <div class="center">
@@ -96,18 +96,18 @@
     </div>
 
     <div id="playerArea" class="player player-bottom">
-      <div class="player-name">あなた（東家）</div>
+      <div class="player-name" id="myName">あなた（東家）</div>
       <div class="player-score" id="myScore">25,000点</div>
       <div class="river" id="myRiver"></div>
     </div>
-
   </div>
 
-  <div id="notice" class="notice">
-    対局開始
-  </div>
+  <div id="notice" class="notice">対局開始</div>
 
-  <div id="hand" class="hand"></div>
+  <div class="panel">
+    <h2>あなたの手牌</h2>
+    <div id="hand" class="hand"></div>
+  </div>
 
   <div class="actions">
     <button id="discardBtn" class="win">打牌</button>
@@ -117,21 +117,24 @@
     <button id="chiBtn">チー</button>
     <button id="ponBtn">ポン</button>
     <button id="ankanBtn">暗槓</button>
+    <button id="kakanBtn">加槓</button>
     <button id="nukiBtn">北抜き</button>
     <button id="sortBtn">手牌整理</button>
+    <button id="passBtn">鳴かない</button>
   </div>
 
   <div class="panel" style="margin-top:12px">
     <h2>対局情報</h2>
-    <div id="detail">
-      対局情報を表示します。
-    </div>
+    <div id="detail">対局情報を表示します。</div>
   </div>
 
-  <div class="log" id="log"></div>
+  <div class="panel" style="margin-top:12px">
+    <h2>対局履歴</h2>
+    <div class="log" id="log"></div>
+  </div>
 </section>
 
-<!-- RESULT -->
+<!-- 結果 -->
 <section id="resultScreen" class="screen">
   <div class="menu">
     <div class="panel result">
@@ -139,9 +142,15 @@
       <div id="resultMessage"></div>
       <div class="score" id="finalScore"></div>
       <div id="resultDetail"></div>
-      <button class="primary start" id="again">
-        もう一度対局
+
+      <button class="primary start" id="nextHand">
+        次の局へ
       </button>
+
+      <button class="primary start" id="again">
+        新しい対局
+      </button>
+
       <button class="secondary" id="resultMenu">
         メニューに戻る
       </button>
@@ -156,9 +165,9 @@
 <script>
 "use strict";
 
-/* =====================================================
-   GATE MAHJONG - USER INTERFACE
-   ===================================================== */
+/* =========================================
+   GATE MAHJONG UI
+========================================= */
 
 const $ = id => document.getElementById(id);
 
@@ -166,127 +175,183 @@ let game = null;
 let mode = "sanma";
 let selected = -1;
 let cpuBusy = false;
-let pendingRiichi = false;
+let cpuTimer = null;
+let humanPassed = false;
+let lastResultShown = false;
 
-const tileId = t => typeof t === "number" ? t : t.id;
+const tileId = tile =>
+  typeof tile === "number" ? tile : tile.id;
 
-document.querySelectorAll(".mode").forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll(".mode")
-      .forEach(b => b.classList.remove("selected"));
+const isTileObject = tile =>
+  typeof tile === "object" && tile !== null;
 
-    btn.classList.add("selected");
-    mode = btn.dataset.mode;
-  };
+const tileName = tile => {
+  const id = tileId(tile);
+  let name = MahjongRule.tile.name(id);
+
+  if (isTileObject(tile) && tile.red) {
+    name = "赤" + name;
+  }
+
+  return name;
+};
+
+function safeCall(fn, fallback = false) {
+  try {
+    return fn();
+  } catch (error) {
+    console.error(error);
+    return fallback;
+  }
+}
+
+/* =========================================
+   MODE
+========================================= */
+
+document.querySelectorAll(".mode").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".mode").forEach(item => {
+      item.classList.remove("selected");
+    });
+
+    button.classList.add("selected");
+    mode = button.dataset.mode;
+  });
 });
 
-/* -----------------------------------------------------
+/* =========================================
    GAME START
------------------------------------------------------ */
+========================================= */
 
 function startGame() {
+  stopCpu();
+
   try {
     game = MahjongGame.create({
       mode,
-      difficulty: Number($("difficulty").value)
+      difficulty: Number($("difficulty").value),
+      redDora: $("redDora").value === "on"
     });
 
     selected = -1;
     cpuBusy = false;
-    pendingRiichi = false;
+    humanPassed = false;
+    lastResultShown = false;
 
     $("menu").classList.remove("active");
     $("resultScreen").classList.remove("active");
     $("game").classList.add("active");
 
-    $("modeLabel").textContent =
-      mode === "sanma" ? "三人東風戦" :
-      mode === "tonpu" ? "四人東風戦" :
-      "四人半荘戦";
+    const labels = {
+      sanma: "三人東風戦",
+      tonpu: "四人東風戦",
+      hanchan: "四人半荘戦"
+    };
 
-    $("notice").textContent =
-      "対局開始！あなたの手番です。";
+    $("modeLabel").textContent = labels[mode];
+
+    $("notice").textContent = "対局開始！あなたは東家です。";
 
     render();
-  } catch (e) {
-    alert("対局開始エラー：" + e.message);
+    runTurn();
+  } catch (error) {
+    alert("対局開始エラー：" + error.message);
+    console.error(error);
   }
 }
 
-/* -----------------------------------------------------
-   ROUND NAME
------------------------------------------------------ */
+/* =========================================
+   GAME INFORMATION
+========================================= */
 
 function roundName() {
   if (!game) return "";
 
   const winds = ["東", "南", "西", "北"];
-  const count = game.count;
-
-  const wind = winds[
-    Math.min(game.roundWind || 0, 3)
-  ];
+  const wind = winds[Math.min(game.roundWind || 0, 3)];
 
   return wind + ((game.handNumber || 0) + 1) + "局";
 }
 
-/* -----------------------------------------------------
+function seatName(index) {
+  if (!game) return "";
+
+  const winds = ["東", "南", "西", "北"];
+  const seat = (index - game.dealer + game.count) % game.count;
+
+  return winds[seat] + 家;
+}
+
+/* =========================================
    TILE DISPLAY
------------------------------------------------------ */
+========================================= */
 
-function tileClass(id) {
-  if (id >= 27) return "red";
-  if (id < 9) return "blue";
-  if (id < 18) return "red";
-  return "green";
+function tileClass(id, tile) {
+  if (isTileObject(tile) && tile.red) return "red";
+
+  if (id >= 27) return "honor";
+  if (id < 9) return "man";
+  if (id < 18) return "pin";
+
+  return "sou";
 }
 
-function tileName(t) {
-  const id = tileId(t);
-  let name = MahjongRule.tile.name(id);
+function createTile(tile, clickable = false, index = -1) {
+  const id = tileId(tile);
+  const element = document.createElement("span");
 
-  if (typeof t === "object" && t.red)
-    name = "赤" + name;
+  element.className = "tile " + tileClass(id, tile);
+  element.textContent = tileName(tile);
+  element.title = tileName(tile);
 
-  return name;
-}
+  if (clickable) {
+    if (index === selected) {
+      element.classList.add("selected");
+    }
 
-function createTile(t, click = false, index = -1) {
-  const el = document.createElement("span");
+    element.addEventListener("click", () => {
+      if (!game || cpuBusy) return;
+      if (game.turn !== 0) return;
+      if (game.currentPhase !== "discard") return;
 
-  el.className = "tile " + tileClass(tileId(t));
-  el.textContent = tileName(t);
+      const me = game.players[0];
 
-  if (click) {
-    if (index === selected)
-      el.classList.add("selected");
-
-    el.onclick = () => {
-      if (cpuBusy || game.turn !== 0 ||
-          game.currentPhase !== "discard")
+      if (me.riichi && me.lastDraw !== tile) {
+        $("notice").textContent = "リーチ後はツモ切りのみです。";
         return;
+      }
 
       selected = index;
       render();
-    };
+    });
   }
 
-  return el;
+  return element;
 }
 
 function renderRiver(container, river) {
   container.innerHTML = "";
 
-  river.forEach(t => {
-    const el = createTile(t);
-    el.classList.add("discarded");
-    container.appendChild(el);
+  (river || []).forEach(tile => {
+    const element = createTile(tile);
+    element.classList.add("discarded");
+
+    if (tile.riichi) {
+      element.classList.add("riichi-discard");
+    }
+
+    if (tile.called) {
+      element.classList.add("called");
+    }
+
+    container.appendChild(element);
   });
 }
 
-/* -----------------------------------------------------
-   GAME RENDER
------------------------------------------------------ */
+/* =========================================
+   RENDER
+========================================= */
 
 function render() {
   if (!game) return;
@@ -306,10 +371,13 @@ function render() {
     game.honba + "本場";
 
   $("centerPoints").textContent =
-    "供託 " + game.kyotaku;
+    "供託 " + game.kyotaku + "本";
 
   $("myScore").textContent =
     me.score.toLocaleString() + "点";
+
+  $("myName").textContent =
+    "あなた（" + (game.dealer === 0 ? "東家" : "プレイヤー") + "）";
 
   $("doraLabel").textContent =
     "ドラ " + (game.doraIndicators || [])
@@ -317,34 +385,52 @@ function render() {
       .join(" ");
 
   $("turnLabel").textContent =
-    game.turn === 0 ? "あなたの番" :
-    game.players[game.turn].name + "の番";
+    game.turn === 0
+      ? "あなたの番"
+      : game.players[game.turn].name + "の番";
 
   renderRiver($("myRiver"), me.river);
 
-  // Opponents
-  const opponents = $("opponents");
-  opponents.innerHTML = "";
+  renderOpponents();
+  renderHand();
+  renderButtons();
+  renderDetail();
+  renderLog();
+}
+
+/* =========================================
+   OPPONENTS
+========================================= */
+
+function renderOpponents() {
+  const container = $("opponents");
+  container.innerHTML = "";
 
   for (let i = 1; i < game.count; i++) {
-    const p = game.players[i];
+    const player = game.players[i];
 
     const box = document.createElement("div");
     box.className = "player";
 
+    if (game.turn === i) {
+      box.classList.add("active-player");
+    }
+
     const name = document.createElement("div");
     name.className = "player-name";
-    name.textContent = p.name;
+    name.textContent = player.name;
 
     const score = document.createElement("div");
     score.className = "player-score";
-    score.textContent =
-      p.score.toLocaleString() + "点";
+    score.textContent = player.score.toLocaleString() + "点";
+
+    const status = document.createElement("small");
+    status.textContent = player.riichi ? "リーチ中" : "";
 
     const backs = document.createElement("div");
     backs.className = "hand";
 
-    for (let n = 0; n < p.hand.length; n++) {
+    for (let n = 0; n < player.hand.length; n++) {
       const tile = document.createElement("span");
       tile.className = "tile back";
       tile.textContent = "◆";
@@ -353,170 +439,239 @@ function render() {
 
     const river = document.createElement("div");
     river.className = "river";
-    renderRiver(river, p.river);
+    renderRiver(river, player.river);
 
-    box.append(name, score, backs, river);
-    opponents.appendChild(box);
+    const meldArea = document.createElement("div");
+    meldArea.className = "meld-area";
+
+    (player.melds || []).forEach(meld => {
+      meld.tiles.forEach(id => {
+        meldArea.appendChild(createTile(id));
+      });
+    });
+
+    box.append(name, score, status, backs, meldArea, river);
+    container.appendChild(box);
   }
+}
 
-  // Hand
+/* =========================================
+   MY HAND
+========================================= */
+
+function renderHand() {
   const hand = $("hand");
   hand.innerHTML = "";
 
-  me.hand.forEach((t, i) => {
-    hand.appendChild(createTile(t, true, i));
+  const me = game.players[0];
+
+  me.hand.forEach((tile, index) => {
+    hand.appendChild(createTile(tile, true, index));
   });
+}
+
+/* =========================================
+   BUTTON STATES
+========================================= */
+
+function renderButtons() {
+  const me = game.players[0];
+
+  const myTurn = game.turn === 0;
+  const discardPhase = game.currentPhase === "discard";
+  const claimPhase = game.currentPhase === "claim";
 
   $("discardBtn").disabled =
-    cpuBusy || game.turn !== 0 ||
-    game.currentPhase !== "discard";
+    cpuBusy || !myTurn || !discardPhase || selected < 0;
 
   $("riichiBtn").disabled =
-    cpuBusy || game.turn !== 0 ||
-    game.currentPhase !== "discard" ||
+    cpuBusy || !myTurn || !discardPhase ||
     !MahjongGame.canRiichi(game, 0);
 
   $("tsumoBtn").disabled =
-    cpuBusy || !MahjongGame.canTsumo(game, 0);
+    cpuBusy || !myTurn ||
+    !MahjongGame.canTsumo(game, 0);
 
   $("ronBtn").disabled =
+    !myTurn || !claimPhase ||
     !MahjongGame.canRon(game, 0);
 
   $("chiBtn").disabled =
+    !myTurn || !claimPhase ||
     !MahjongGame.canChi(game, 0);
 
   $("ponBtn").disabled =
+    !myTurn || !claimPhase ||
     !MahjongGame.canPon(game, 0);
 
+  const counts = MahjongRule.counts(me.hand);
+
   $("ankanBtn").disabled =
-    cpuBusy || game.currentPhase !== "discard" ||
-    !me.hand.some(t =>
-      me.hand.filter(x => x.id === t.id).length === 4
-    );
+    !myTurn || !discardPhase ||
+    !counts.some(n => n === 4) ||
+    game.kanCount >= 4;
+
+  $("kakanBtn").disabled =
+    !myTurn || !discardPhase ||
+    !me.melds.some(m => m.type === "pon" && m.open &&
+      me.hand.some(t => t.id === m.tiles[0]));
 
   $("nukiBtn").disabled =
+    !myTurn || !discardPhase ||
     game.mode !== "sanma" ||
     !me.hand.some(t => t.id === 30);
 
-  $("detail").textContent =
-    "手牌 " + me.hand.length +
-    "枚 / 副露 " + me.melds.length +
-    "組 / リーチ " +
-    (me.riichi ? "宣言済み" : "未宣言");
-
-  renderLog();
+  $("passBtn").disabled =
+    !myTurn || !claimPhase ||
+    (!MahjongGame.canRon(game, 0) &&
+     !MahjongGame.canChi(game, 0) &&
+     !MahjongGame.canPon(game, 0));
 }
 
-/* -----------------------------------------------------
+/* =========================================
+   DETAIL
+========================================= */
+
+function renderDetail() {
+  const me = game.players[0];
+
+  const meldNames = (me.melds || []).map(m => m.type).join("、");
+
+  $("detail").textContent =
+    "手牌：" + me.hand.length + "枚 / " +
+    "副露：" + me.melds.length + "組 / " +
+    "リーチ：" + (me.riichi ? "宣言済み" : "未宣言") +
+    " / 北抜き：" + (me.northTiles || []).length + "枚" +
+    (meldNames ? " / 鳴き：" + meldNames : "");
+}
+
+/* =========================================
    LOG
------------------------------------------------------ */
+========================================= */
 
 function renderLog() {
-  const box = $("log");
-  box.innerHTML = "";
+  const container = $("log");
+  container.innerHTML = "";
 
-  (game.history || []).slice(0, 35).forEach(item => {
+  (game.history || []).slice(0, 40).forEach(item => {
     const row = document.createElement("div");
     row.textContent = "・" + item.message;
-    box.appendChild(row);
+    container.appendChild(row);
   });
 }
 
-/* -----------------------------------------------------
+/* =========================================
    DISCARD
------------------------------------------------------ */
+========================================= */
 
 function discardTile() {
-  if (!game || cpuBusy || game.turn !== 0)
-    return;
+  if (!game || cpuBusy) return;
+  if (game.turn !== 0) return;
+  if (game.currentPhase !== "discard") return;
 
   const me = game.players[0];
 
-  if (selected < 0)
-    selected = me.hand.length - 1;
+  if (selected < 0 || selected >= me.hand.length) {
+    $("notice").textContent = "打牌する牌を選択してください。";
+    return;
+  }
 
   try {
     MahjongGame.discard(game, 0, selected);
 
     selected = -1;
-    render();
+    humanPassed = false;
 
-    checkCpuClaims();
-  } catch (e) {
-    $("notice").textContent = e.message;
+    render();
+    checkClaims();
+  } catch (error) {
+    $("notice").textContent = error.message;
   }
 }
 
-/* -----------------------------------------------------
+/* =========================================
    RIICHI
------------------------------------------------------ */
+========================================= */
 
 function riichi() {
+  if (!game || game.turn !== 0) return;
+
   try {
     MahjongGame.riichi(game, 0);
-    pendingRiichi = true;
 
     $("notice").textContent =
-      "リーチ！ツモ切りしてください。";
+      "リーチを宣言しました。ツモ切りしてください。";
 
     render();
-  } catch (e) {
-    $("notice").textContent = e.message;
+  } catch (error) {
+    $("notice").textContent = error.message;
   }
 }
 
-/* -----------------------------------------------------
+/* =========================================
    TSUMO / RON
------------------------------------------------------ */
+========================================= */
 
 function tsumo() {
+  if (!game) return;
+
   try {
     MahjongGame.tsumo(game, 0);
     showResult();
-  } catch (e) {
-    $("notice").textContent = e.message;
+  } catch (error) {
+    $("notice").textContent = error.message;
   }
 }
 
 function ron() {
+  if (!game) return;
+
   try {
     MahjongGame.ron(game, 0);
     showResult();
-  } catch (e) {
-    $("notice").textContent = e.message;
+  } catch (error) {
+    $("notice").textContent = error.message;
   }
 }
 
-/* -----------------------------------------------------
-   HUMAN CALLS
------------------------------------------------------ */
+/* =========================================
+   PON
+========================================= */
 
 function callPon() {
+  if (!game || !MahjongGame.canPon(game, 0)) return;
+
   const me = game.players[0];
   const id = game.currentDiscard.tile.id;
 
   const used = me.hand
-    .filter(t => t.id === id)
+    .filter(tile => tile.id === id)
     .slice(0, 2)
-    .map(t => t.id);
+    .map(tile => tile.id);
 
   try {
     MahjongGame.call(game, 0, "pon", used);
+
     selected = -1;
     $("notice").textContent = "ポン！打牌してください。";
+
     render();
-  } catch (e) {
-    $("notice").textContent = e.message;
+  } catch (error) {
+    $("notice").textContent = error.message;
   }
 }
 
+/* =========================================
+   CHI
+========================================= */
+
 function callChi() {
+  if (!game || !MahjongGame.canChi(game, 0)) return;
+
   const me = game.players[0];
   const id = game.currentDiscard.tile.id;
-  const c = MahjongRule.counts(me.hand);
-
+  const counts = MahjongRule.counts(me.hand);
   const rank = id % 9;
-  let used = null;
 
   const options = [
     rank >= 2 ? [id - 2, id - 1] : null,
@@ -524,32 +679,33 @@ function callChi() {
     rank <= 6 ? [id + 1, id + 2] : null
   ];
 
-  for (const option of options) {
-    if (option &&
-        c[option[0]] > 0 &&
-        c[option[1]] > 0) {
-      used = option;
-      break;
-    }
-  }
+  const used = options.find(option =>
+    option &&
+    counts[option[0]] > 0 &&
+    counts[option[1]] > 0
+  );
 
   if (!used) return;
 
   try {
     MahjongGame.call(game, 0, "chi", used);
+
     selected = -1;
     $("notice").textContent = "チー！打牌してください。";
+
     render();
-  } catch (e) {
-    $("notice").textContent = e.message;
+  } catch (error) {
+    $("notice").textContent = error.message;
   }
 }
 
-/* -----------------------------------------------------
-   KAN / NORTH
------------------------------------------------------ */
+/* =========================================
+   ANKAN
+========================================= */
 
 function ankan() {
+  if (!game) return;
+
   const me = game.players[0];
   const counts = MahjongRule.counts(me.hand);
   const id = counts.findIndex(n => n === 4);
@@ -558,57 +714,131 @@ function ankan() {
 
   try {
     MahjongGame.ankan(game, 0, id);
+
+    selected = -1;
     $("notice").textContent =
-      "暗槓しました。嶺上牌を打牌してください。";
+      "暗槓しました。嶺上牌を取得しました。";
+
     render();
-  } catch (e) {
-    $("notice").textContent = e.message;
+  } catch (error) {
+    $("notice").textContent = error.message;
   }
 }
 
-function nuki() {
+/* =========================================
+   KAKAN
+========================================= */
+
+function kakan() {
+  if (!game) return;
+
   const me = game.players[0];
-  const index = me.hand.findIndex(t => t.id === 30);
+
+  const meld = me.melds.find(m =>
+    m.type === "pon" &&
+    m.open &&
+    me.hand.some(t => t.id === m.tiles[0])
+  );
+
+  if (!meld) return;
+
+  try {
+    MahjongGame.kakan(game, 0, meld.tiles[0]);
+
+    $("notice").textContent =
+      "加槓しました。嶺上牌を取得しました。";
+
+    render();
+  } catch (error) {
+    $("notice").textContent = error.message;
+  }
+}
+
+/* =========================================
+   SANMA NORTH EXTRACTION
+========================================= */
+
+function nuki() {
+  if (!game || game.mode !== "sanma") return;
+
+  const me = game.players[0];
+  const index = me.hand.findIndex(tile => tile.id === 30);
 
   if (index < 0) return;
 
   try {
     MahjongGame.nuki(game, 0, index);
+
+    selected = -1;
     $("notice").textContent = "北抜きしました。";
+
     render();
-  } catch (e) {
-    $("notice").textContent = e.message;
+  } catch (error) {
+    $("notice").textContent = error.message;
   }
 }
 
-/* -----------------------------------------------------
-   CPU CLAIMS
------------------------------------------------------ */
+/* =========================================
+   PASS
+========================================= */
 
-function checkCpuClaims() {
+function passCall() {
+  if (!game || game.turn !== 0) return;
+  if (game.currentPhase !== "claim") return;
+
+  if (MahjongGame.canRon(game, 0)) {
+    const me = game.players[0];
+
+    me.temporaryFuriten = true;
+    if (me.riichi) me.riichiFuriten = true;
+  }
+
+  humanPassed = true;
+
+  $("notice").textContent = "鳴きませんでした。";
+
+  MahjongGame.nextTurn(game);
+  render();
+  runTurn();
+}
+
+/* =========================================
+   CPU CLAIMS
+========================================= */
+
+function checkClaims() {
   if (!game || game.ended) return;
 
   const discard = game.currentDiscard;
+  if (!discard) return;
 
+  // 人間のロンを優先
+  if (discard.player !== 0 && MahjongGame.canRon(game, 0)) {
+    $("notice").textContent = "ロンできます！";
+    render();
+    return;
+  }
+
+  // CPUのロン判定
   for (let i = 1; i < game.count; i++) {
     if (i === discard.player) continue;
 
-    const p = game.players[i];
+    const player = game.players[i];
 
-    const canRon = (() => {
-      const hand = [...p.hand, discard.tile.id];
+    const canWin = (() => {
+      const hand = [...player.hand, discard.tile.id];
 
       const result = MahjongRule.evaluate(
         hand,
-        p.melds,
+        player.melds,
         {
           tsumo: false,
           dealer: i === game.dealer,
-          seatWind: (i - game.dealer + game.count) %
-            game.count,
+          seatWind: (i - game.dealer + game.count) % game.count,
           roundWind: game.roundWind,
-          riichi: p.riichi,
+          riichi: player.riichi,
           doraIndicators: game.doraIndicators,
+          uraIndicators: game.uraIndicators,
           sanma: game.mode === "sanma",
           honba: game.honba
         }
@@ -617,130 +847,268 @@ function checkCpuClaims() {
       return result.win;
     })();
 
-    if (canRon && Math.random() > 0.25) {
-      game.ended = true;
-      game.currentPhase = "ended";
-      game.result = {
-        type: "ron",
-        winner: i,
-        score: null
-      };
+    if (canWin && Math.random() > 0.25) {
+      try {
+        game.currentPhase = "claim";
+        game.currentDiscard = discard;
 
-      $("resultTitle").textContent =
-        p.name + "のロン";
+        game.ended = true;
+        game.currentPhase = "ended";
+        game.winner = i;
 
-      $("resultMessage").textContent =
-        "CPUが和了しました。";
+        game.result = {
+          type: "ron",
+          winner: i,
+          score: null
+        };
 
-      showResult();
+        MahjongGame.log(game, player.name + "がロン！");
+        showResult();
+        return;
+      } catch (error) {
+        console.error(error);
+      }
+    }
+  }
+
+  // CPUのポン・チー判断
+  const claim = findCpuCall(discard);
+
+  if (claim) {
+    try {
+      MahjongGame.call(
+        game,
+        claim.player,
+        claim.type,
+        claim.used
+      );
+
+      $("notice").textContent =
+        game.players[claim.player].name +
+        (claim.type === "pon" ? "がポンしました。" : "がチーしました。");
+
+      render();
+      runTurn();
       return;
+    } catch (error) {
+      console.warn("CPU鳴き処理:", error);
     }
   }
 
   MahjongGame.nextTurn(game);
-  runCPU();
+  render();
+  runTurn();
 }
 
-/* -----------------------------------------------------
-   CPU GAME LOOP
------------------------------------------------------ */
+/* =========================================
+   CPU CALL SEARCH
+========================================= */
 
-function runCPU() {
-  if (!game || game.ended || cpuBusy)
-    return;
+function findCpuCall(discard) {
+  const order = [];
 
-  if (game.turn === 0) {
-    try {
-      if (game.currentPhase === "draw")
-        MahjongGame.draw(game, 0);
+  // ポンはチーより優先
+  for (let i = 1; i < game.count; i++) {
+    if (i !== discard.player) {
+      order.push({ player: i, type: "pon" });
+    }
+  }
 
-      $("notice").textContent =
-        "あなたの番です。";
+  // チーは次のプレイヤーだけ
+  const next = (discard.player + 1) % game.count;
 
-      render();
-    } catch (e) {
-      $("notice").textContent = e.message;
+  if (next !== 0) {
+    order.push({ player: next, type: "chi" });
+  }
+
+  for (const candidate of order) {
+    const p = game.players[candidate.player];
+
+    const allowed = candidate.type === "pon"
+      ? MahjongGame.canPon(game, candidate.player)
+      : MahjongGame.canChi(game, candidate.player);
+
+    if (!allowed) continue;
+
+    const shouldCall = MahjongAI.shouldCall({
+      hand: p.hand,
+      tile: discard.tile,
+      type: candidate.type,
+      melds: p.melds,
+      difficulty: game.difficulty,
+      state: game
+    });
+
+    if (!shouldCall) continue;
+
+    if (candidate.type === "pon") {
+      return {
+        player: candidate.player,
+        type: "pon",
+        used: [discard.tile.id, discard.tile.id]
+      };
     }
 
+    const id = discard.tile.id;
+    const counts = MahjongRule.counts(p.hand);
+    const rank = id % 9;
+
+    const options = [
+      rank >= 2 ? [id - 2, id - 1] : null,
+      rank >= 1 && rank <= 7 ? [id - 1, id + 1] : null,
+      rank <= 6 ? [id + 1, id + 2] : null
+    ];
+
+    const used = options.find(option =>
+      option &&
+      counts[option[0]] > 0 &&
+      counts[option[1]] > 0
+    );
+
+    if (used) {
+      return {
+        player: candidate.player,
+        type: "chi",
+        used
+      };
+    }
+  }
+
+  return null;
+}
+
+/* =========================================
+   CPU TURN
+========================================= */
+
+function stopCpu() {
+  if (cpuTimer) {
+    clearTimeout(cpuTimer);
+    cpuTimer = null;
+  }
+
+  cpuBusy = false;
+}
+
+function runTurn() {
+  if (!game || game.ended) return;
+
+  if (game.matchEnded) {
+    showResult();
     return;
   }
 
+  if (game.turn === 0) {
+    if (game.currentPhase === "draw") {
+      try {
+        MahjongGame.draw(game, 0);
+      } catch (error) {
+        if (game.ended) {
+          showResult();
+          return;
+        }
+
+        $("notice").textContent = error.message;
+      }
+    }
+
+    $("notice").textContent = "あなたの番です。";
+    selected = -1;
+    render();
+    return;
+  }
+
+  if (cpuBusy) return;
+
   cpuBusy = true;
 
-  const p = game.players[game.turn];
+  const playerIndex = game.turn;
+  const player = game.players[playerIndex];
   const profile = MahjongAI.profile(game.difficulty);
 
-  $("notice").textContent =
-    p.name + "が考えています...";
-
+  $("notice").textContent = player.name + "が考えています...";
   render();
 
-  setTimeout(() => {
+  cpuTimer = setTimeout(() => {
+    cpuTimer = null;
+
     if (!game || game.ended) {
       cpuBusy = false;
       return;
     }
 
     try {
-      if (game.currentPhase === "draw")
-        MahjongGame.draw(game, game.turn);
+      if (game.currentPhase === "draw") {
+        MahjongGame.draw(game, playerIndex);
+      }
 
-      if (MahjongGame.canTsumo(game, game.turn)) {
-        MahjongGame.tsumo(game, game.turn);
+      if (MahjongGame.canTsumo(game, playerIndex)) {
+        MahjongGame.tsumo(game, playerIndex);
         cpuBusy = false;
         showResult();
         return;
       }
 
-      const index = MahjongAI.chooseDiscard({
-        hand: p.hand,
-        melds: p.melds,
-        state: game,
-        playerIndex: game.turn,
+      const shouldRiichi = MahjongAI.shouldRiichi({
+        hand: player.hand,
+        melds: player.melds,
+        score: player.score,
+        wallRemaining: game.wall.length,
         difficulty: game.difficulty
       });
 
-      MahjongGame.discard(game, game.turn, index);
-
-      const discarded = game.currentDiscard;
-
-      // Check whether the human can win by ron.
-      if (discarded &&
-          discarded.player !== 0 &&
-          MahjongGame.canRon(game, 0)) {
-        cpuBusy = false;
-        $("notice").textContent =
-          "ロンできます！";
-        render();
-        return;
+      if (shouldRiichi && MahjongGame.canRiichi(game, playerIndex)) {
+        MahjongGame.riichi(game, playerIndex);
       }
 
-      // CPU automatically passes all other calls.
-      MahjongGame.nextTurn(game);
+      const index = MahjongAI.chooseDiscard({
+        hand: player.hand,
+        melds: player.melds,
+        state: game,
+        playerIndex,
+        difficulty: game.difficulty
+      });
+
+      if (index < 0) {
+        throw new Error("CPUの打牌候補がありません。");
+      }
+
+      MahjongGame.discard(game, playerIndex, index);
 
       cpuBusy = false;
       render();
 
-      if (game.turn !== 0)
-        runCPU();
-      else
-        runCPU();
-
-    } catch (e) {
+      checkClaims();
+    } catch (error) {
       cpuBusy = false;
+
       $("notice").textContent =
-        "CPU処理エラー：" + e.message;
-      console.error(e);
+        "CPU処理エラー：" + error.message;
+
+      console.error(error);
+
+      if (game && !game.ended &&
+          game.currentPhase === "claim") {
+        try {
+          MahjongGame.nextTurn(game);
+          runTurn();
+        } catch (nextError) {
+          console.error(nextError);
+        }
+      }
     }
   }, profile.speed);
 }
 
-/* -----------------------------------------------------
+/* =========================================
    RESULT
------------------------------------------------------ */
+========================================= */
 
 function showResult() {
-  if (!game) return;
+  if (!game || lastResultShown) return;
+
+  lastResultShown = true;
+  stopCpu();
 
   $("game").classList.remove("active");
   $("resultScreen").classList.add("active");
@@ -750,11 +1118,14 @@ function showResult() {
 
   if (result.type === "draw") {
     $("resultTitle").textContent = "流局";
+
+    const tenpai = (result.tenpai || [])
+      .map(i => players[i].name)
+      .join("、");
+
     $("resultMessage").textContent =
-      "テンパイ：" +
-      result.tenpai.map(i => players[i].name).join("、");
-  } else if (result.type === "tsumo" ||
-             result.type === "ron") {
+      "テンパイ：" + (tenpai || "なし");
+  } else if (result.type === "tsumo" || result.type === "ron") {
     const winner = players[result.winner];
 
     $("resultTitle").textContent =
@@ -762,88 +1133,195 @@ function showResult() {
 
     $("resultMessage").textContent =
       result.type === "tsumo" ? "ツモ和了" : "ロン和了";
+
+    if (result.score && result.score.yaku) {
+      const yakuText = result.score.yaku
+        .map(y => y.name + " " + y.han + "翻")
+        .join(" / ");
+
+      $("resultMessage").textContent +=
+        "｜" + yakuText;
+    }
   } else {
     $("resultTitle").textContent = "対局終了";
     $("resultMessage").textContent = "";
   }
 
   $("finalScore").textContent =
+    "あなたの持ち点：" +
     players[0].score.toLocaleString() + "点";
 
-  $("resultDetail").innerHTML = "";
+  const detail = $("resultDetail");
+  detail.innerHTML = "";
 
-  players.forEach(p => {
+  const sorted = [...players].sort((a, b) => b.score - a.score);
+
+  sorted.forEach((player, index) => {
     const row = document.createElement("div");
     row.className = "result-row";
 
     const name = document.createElement("span");
-    name.textContent = p.name;
+    name.textContent =
+      (index + 1) + "位　" + player.name;
 
     const score = document.createElement("strong");
-    score.textContent = p.score.toLocaleString() + "点";
+    score.textContent =
+      player.score.toLocaleString() + "点";
 
     row.append(name, score);
-    $("resultDetail").appendChild(row);
+    detail.appendChild(row);
   });
+
+  $("nextHand").disabled = false;
+  $("nextHand").textContent = "次の局へ";
 }
 
-/* -----------------------------------------------------
-   BUTTONS
------------------------------------------------------ */
+/* =========================================
+   NEXT HAND
+========================================= */
 
-$("start").onclick = startGame;
-$("discardBtn").onclick = discardTile;
-$("riichiBtn").onclick = riichi;
-$("tsumoBtn").onclick = tsumo;
-$("ronBtn").onclick = ron;
-$("chiBtn").onclick = callChi;
-$("ponBtn").onclick = callPon;
-$("ankanBtn").onclick = ankan;
-$("nukiBtn").onclick = nuki;
+function nextHand() {
+  if (!game || !game.ended) return;
 
-$("sortBtn").onclick = () => {
+  try {
+    const continued = MahjongGame.nextHand(game);
+
+    if (!continued || game.matchEnded) {
+      $("resultTitle").textContent = "対局終了";
+      $("resultMessage").textContent =
+        "全ての局が終了しました。最終順位を確認してください。";
+
+      $("nextHand").disabled = true;
+      $("nextHand").textContent = "対局終了";
+
+      return;
+    }
+
+    lastResultShown = false;
+    selected = -1;
+    humanPassed = false;
+
+    $("resultScreen").classList.remove("active");
+    $("game").classList.add("active");
+
+    $("notice").textContent =
+      roundName() + " 開始";
+
+    render();
+    runTurn();
+  } catch (error) {
+    alert("次局への移行に失敗しました：" + error.message);
+    console.error(error);
+  }
+}
+
+/* =========================================
+   SORT
+========================================= */
+
+function sortHand() {
   if (!game) return;
 
   game.players[0].hand.sort((a, b) =>
-    a.id - b.id || Number(a.red) - Number(b.red)
+    a.id - b.id ||
+    Number(!!a.red) - Number(!!b.red)
   );
 
   selected = -1;
   render();
-};
+}
 
-$("back").onclick = () => {
-  if (!confirm("対局を終了してメニューに戻りますか？"))
+/* =========================================
+   NAVIGATION
+========================================= */
+
+function backToMenu() {
+  if (!confirm("対局を終了してメニューに戻りますか？")) {
     return;
+  }
+
+  stopCpu();
 
   game = null;
-  cpuBusy = false;
+  selected = -1;
+  lastResultShown = false;
 
   $("game").classList.remove("active");
+  $("resultScreen").classList.remove("active");
   $("menu").classList.add("active");
-};
+}
 
-$("again").onclick = startGame;
+function resultToMenu() {
+  stopCpu();
 
-$("resultMenu").onclick = () => {
   game = null;
+  selected = -1;
+  lastResultShown = false;
 
   $("resultScreen").classList.remove("active");
   $("menu").classList.add("active");
-};
-
-/* -----------------------------------------------------
-   INITIALIZATION
------------------------------------------------------ */
-
-if (
-  typeof MahjongRule === "undefined" ||
-  typeof MahjongAI === "undefined" ||
-  typeof MahjongGame === "undefined"
-) {
-  alert("麻雀エンジンの読み込みに失敗しました。ファイル名と配置を確認してください。");
 }
 
+/* =========================================
+   EVENT LISTENERS
+========================================= */
+
+$("start").addEventListener("click", startGame);
+$("discardBtn").addEventListener("click", discardTile);
+$("riichiBtn").addEventListener("click", riichi);
+$("tsumoBtn").addEventListener("click", tsumo);
+$("ronBtn").addEventListener("click", ron);
+$("chiBtn").addEventListener("click", callChi);
+$("ponBtn").addEventListener("click", callPon);
+$("ankanBtn").addEventListener("click", ankan);
+$("kakanBtn").addEventListener("click", kakan);
+$("nukiBtn").addEventListener("click", nuki);
+$("passBtn").addEventListener("click", passCall);
+$("sortBtn").addEventListener("click", sortHand);
+$("back").addEventListener("click", backToMenu);
+$("again").addEventListener("click", startGame);
+$("nextHand").addEventListener("click", nextHand);
+$("resultMenu").addEventListener("click", resultToMenu);
+
+/* =========================================
+   ENGINE CHECK
+========================================= */
+
+function checkEngines() {
+  const missing = [];
+
+  if (typeof MahjongRule === "undefined") {
+    missing.push("mahjong-rule.js");
+  }
+
+  if (typeof MahjongAI === "undefined") {
+    missing.push("mahjong-ai.js");
+  }
+
+  if (typeof MahjongGame === "undefined") {
+    missing.push("mahjong.js");
+  }
+
+  if (missing.length) {
+    alert(
+      "麻雀エンジンを読み込めません。\n\n" +
+      missing.join("\n") +
+      "\n\n3つのファイルをindex.htmlと同じ場所に配置してください。"
+    );
+
+    return false;
+  }
+
+  return true;
+}
+
+if (checkEngines()) {
+  console.log("GATE MAHJONG READY");
+  console.log("Rule:", MahjongRule.version);
+  console.log("AI:", MahjongAI.version);
+  console.log("Game:", MahjongGame.version);
+}
 </script>
+
 </body>
 </html>
