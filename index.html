@@ -1,388 +1,281 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#063d36">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071b17">
 <title>GATE MAHJONG | 本格リーチ麻雀</title>
 
 <style>
 :root{
-  --felt:#08796d;
-  --felt-dark:#06463f;
-  --gold:#e0c27b;
-  --wood:#58391f;
-  --panel:#082e28;
+  --bg:#071b17;
+  --panel:#102a24;
+  --panel2:#183a30;
+  --line:#31594a;
+  --gold:#e6c47a;
+  --gold2:#b9954e;
+  --text:#f5f3e9;
+  --muted:#a8b9ad;
+  --red:#d94b4b;
+  --blue:#3479c8;
+  --green:#25875b;
 }
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;font-family:"Yu Gothic",Meiryo,sans-serif}
-body{background:#07130f;color:#f8f5eb}
+body{
+  margin:0;
+  min-height:100vh;
+  color:var(--text);
+  background:
+    radial-gradient(ellipse at 50% 0%,#244a38 0%,transparent 55%),
+    linear-gradient(145deg,#071b17,#0c211b 55%,#061510);
+  font-family:"Noto Sans JP","Yu Gothic",Meiryo,sans-serif;
+}
 button,select{font:inherit}
 button{cursor:pointer}
-button:disabled{opacity:.4;cursor:not-allowed}
-.hidden{display:none!important}
-
+button:disabled{opacity:.32;cursor:not-allowed}
 header{
-  height:44px;padding:0 16px;
+  height:62px;padding:0 22px;
   display:flex;align-items:center;justify-content:space-between;
-  background:#07130f;border-bottom:1px solid #536e5e;
+  background:#061510eF;border-bottom:1px solid #345545;
+  position:sticky;top:0;z-index:20;
+  box-shadow:0 5px 20px #0005;
 }
-.logo{font-weight:1000;letter-spacing:2px}
+.logo{font-size:21px;font-weight:1000;letter-spacing:2px}
 .logo span{color:var(--gold)}
-.header-caption{font-size:10px;letter-spacing:3px;color:#9db8a7}
-
+.header-sub{font-size:10px;letter-spacing:2px;color:#9eb7a6}
 .screen{display:none}
 .screen.active{display:block}
-
-/* メニュー */
-.menu{max-width:820px;margin:30px auto;padding:14px}
+.menu{
+  max-width:1000px;margin:35px auto;padding:0 16px 60px;
+}
 .hero{
-  text-align:center;padding:40px 12px;
-  border:1px solid var(--gold);border-radius:14px;
-  background:radial-gradient(ellipse at center,#185b4b,#09251e);
-  box-shadow:0 15px 40px #0008;
-}
-.hero small{letter-spacing:5px;color:var(--gold)}
-.hero h1{font-size:clamp(34px,7vw,58px);margin:10px 0}
-.hero p{letter-spacing:4px;color:#c9d9cd}
-.panel{
-  margin-top:14px;padding:19px;
-  border:1px solid #426554;border-radius:10px;
-  background:#102a24;
-}
-.panel h2{font-size:16px;margin:0 0 14px}
-.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.mode{
-  padding:15px 5px;border-radius:8px;
-  color:white;background:#0b1e19;border:1px solid #557363;
-}
-.mode.selected{background:#254d3d;border:2px solid var(--gold)}
-.mode strong,.mode small{display:block}
-.mode small{font-size:10px;color:#b8cbbd;margin-top:5px}
-.setting{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:12px;margin:13px 0;
-}
-select{
-  min-width:170px;padding:9px;border-radius:7px;
-  border:1px solid #607d6d;background:#071b16;color:white;
-}
-.primary{
-  width:100%;padding:15px;border-radius:8px;
-  border:1px solid #f3d99c;
-  background:linear-gradient(#f2dda8,#b58c4c);
-  color:#261b0d;font-weight:1000;font-size:17px;
-}
-.secondary{
-  padding:8px 13px;border-radius:7px;
-  border:1px solid #718a7c;background:#183b30;color:white;
-}
-
-/* 対局画面 */
-.game-wrap{max-width:1600px;margin:auto;padding:8px}
-.game-top{
-  display:flex;justify-content:space-between;align-items:center;
-  gap:8px;flex-wrap:wrap;margin-bottom:8px;
-}
-.status{display:flex;gap:6px;flex-wrap:wrap}
-.status span{
-  padding:6px 10px;border-radius:5px;
-  border:1px solid #526e60;background:#122a23;font-size:11px;
-}
-.status span:first-child{color:#f4d995}
-
-/* 麻雀卓 */
-.table-frame{
-  padding:9px;border:8px solid var(--wood);
-  border-radius:20px;
-  background:linear-gradient(135deg,#a47c48,#402a19);
-  box-shadow:0 12px 35px #000b;
-}
-.table{
-  position:relative;width:100%;
-  height:min(78vw,850px);min-height:690px;max-height:850px;
-  overflow:hidden;border-radius:11px;
-  border:1px solid #c9b477;
+  padding:45px 25px;text-align:center;
+  border:1px solid #6b6847;border-radius:20px;
   background:
-    radial-gradient(ellipse at center,#159487 0%,#08776b 46%,#064b45 100%);
-  box-shadow:inset 0 0 75px #00342e;
+    linear-gradient(120deg,#102b22eF,#1b4634eF),
+    radial-gradient(circle at center,#3e7650,#0c211b);
+  box-shadow:0 20px 60px #0005;
+  position:relative;overflow:hidden;
+}
+.hero:before,.hero:after{
+  content:"";position:absolute;width:190px;height:190px;
+  border:1px solid #d8bd7655;border-radius:50%;
+}
+.hero:before{left:-100px;top:-90px}
+.hero:after{right:-100px;bottom:-120px}
+.hero h1{font-size:clamp(34px,6vw,58px);margin:0;letter-spacing:5px}
+.hero h1 span{color:var(--gold)}
+.hero p{color:#d4ddce;letter-spacing:4px;margin:12px 0 0}
+.eyebrow{font-size:11px;letter-spacing:4px;color:var(--gold)}
+.panel{
+  background:linear-gradient(145deg,#142f27,#10251f);
+  border:1px solid var(--line);border-radius:15px;
+  padding:22px;margin-top:17px;
+  box-shadow:0 8px 24px #0002;
+}
+.panel h2{font-size:17px;margin:0 0 16px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mode{
+  min-height:85px;border:1px solid #456b57;
+  background:#0d211b;color:var(--text);border-radius:12px;
+  padding:13px 8px;transition:.2s;
+}
+.mode strong{display:block;font-size:16px}
+.mode small{display:block;color:#9bb5a3;margin-top:7px;font-size:10px;letter-spacing:1px}
+.mode.selected{
+  border-color:var(--gold);background:linear-gradient(145deg,#314b32,#183326);
+  box-shadow:inset 0 0 0 1px var(--gold),0 0 18px #d8b85b22;
+}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:15px 0}
+select{
+  color:white;background:#0a2019;border:1px solid #456b57;
+  padding:11px 13px;border-radius:8px;min-width:145px;
+}
+.primary,.secondary,.action{
+  border:1px solid #9c854d;border-radius:9px;
+  color:#fff;background:linear-gradient(140deg,#96763c,#65502b);
+  padding:12px 18px;font-weight:800;
+}
+.primary{width:100%;font-size:18px;margin-top:18px;padding:16px}
+.secondary{background:#243b31;border-color:#557260}
+.game-wrap{max-width:1500px;margin:auto;padding:12px}
+.game-top{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;flex-wrap:wrap;margin-bottom:10px;
+}
+.status{display:flex;gap:8px;flex-wrap:wrap}
+.status span{
+  background:#132e25;border:1px solid #355b49;
+  padding:7px 12px;border-radius:7px;font-size:12px;color:#d7e1d8;
+}
+.status span:first-child{color:var(--gold)}
+.table{
+  position:relative;min-height:550px;
+  border:12px solid #4b3523;border-radius:28px;
+  background:
+    radial-gradient(ellipse at center,#236447 0%,#155037 53%,#0e3b2b 100%);
+  box-shadow:0 0 0 3px #8b7041,0 20px 55px #0008,inset 0 0 40px #001d12;
+  overflow:hidden;padding:14px;
 }
 .table:before{
   content:"";position:absolute;inset:12px;
-  border:1px solid #e4d08a55;border-radius:8px;
-  pointer-events:none;
+  border:1px solid #c8b16b55;border-radius:15px;pointer-events:none;
 }
-
-/* 対戦者 */
-.seat{
-  position:absolute;z-index:4;padding:6px 9px;
-  background:#052d28df;border:1px solid #bca66c77;border-radius:8px;
+.opponents{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  position:relative;z-index:1;
 }
-.seat.active{
-  border-color:#ffe3a1;
-  box-shadow:0 0 15px #ffe2a166;
+.player-box{
+  background:#071e17a8;border:1px solid #7c9b7355;
+  border-radius:11px;padding:9px;min-width:0;
 }
-.seat-top{top:10px;left:50%;transform:translateX(-50%);width:min(420px,45%)}
-.seat-left{left:8px;top:50%;transform:translateY(-50%);width:115px}
-.seat-right{right:8px;top:50%;transform:translateY(-50%);width:115px}
-.seat-info{display:flex;justify-content:space-between;gap:5px;font-size:11px}
-.seat-name{font-weight:900}
-.seat-score{color:#f4d996;font-weight:900}
-.seat-sub{font-size:9px;color:#bcd2c3;margin-top:3px}
-.back-hand{
-  display:flex;justify-content:center;align-items:center;
-  gap:3px;min-height:34px;margin:4px 0;overflow:hidden;
-}
+.player-box.active-player{border:1px solid var(--gold);box-shadow:0 0 14px #e7c77a44}
+.player-info{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.player-name{font-weight:900;font-size:13px}
+.player-score{font-size:12px;color:var(--gold)}
+.player-meta{font-size:10px;color:#b4c9b7;margin-top:3px}
+.back-hand{display:flex;gap:2px;justify-content:center;margin:7px 0;min-height:36px}
 .back-tile{
-  width:18px;height:29px;flex:0 0 18px;
-  border-radius:3px;border:2px solid #d7c38a;
-  background:repeating-linear-gradient(45deg,#174d68 0 3px,#367e8a 3px 6px);
-  box-shadow:1px 3px 3px #00251e;
+  width:21px;height:31px;border-radius:4px;
+  border:1px solid #c3b47c;background:
+    repeating-linear-gradient(45deg,#254d76 0 3px,#315f8a 3px 5px);
+  box-shadow:1px 2px 2px #0007;position:relative;
 }
-.side-back{flex-direction:column;min-height:0;gap:2px}
-.side-back .back-tile{width:23px;height:13px;flex:0 0 13px}
-
-/* 捨て牌：6枚ずつ */
-.river-zone{
-  position:absolute;z-index:2;
-  display:grid;
-  grid-template-columns:repeat(6, minmax(0, 1fr));
-  grid-auto-rows:37px;
-  justify-items:center;align-items:center;
-  gap:2px 1px;
-  padding:3px;
+.back-tile:after{
+  content:"";position:absolute;inset:4px 3px;
+  border:1px solid #a8c0bd88;border-radius:2px;
 }
-.river-top{
-  top:102px;left:50%;transform:translateX(-50%);
-  width:min(390px,44%);
+.center{
+  position:relative;z-index:1;
+  width:min(330px,90%);margin:13px auto;
+  border:1px solid #bba66a88;border-radius:14px;
+  background:#09251ccc;text-align:center;padding:13px;
+  box-shadow:0 5px 20px #001b12aa;
 }
-.river-bottom{
-  bottom:194px;left:50%;transform:translateX(-50%);
-  width:min(390px,44%);
+.center-round{font-size:24px;font-weight:1000;color:#f3d78e}
+.center-stats{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:6px}
+.center-stats span{font-size:11px;color:#c6d7c8}
+.dora-area{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:9px}
+.dora-label{font-size:10px;color:#e7d49b}
+.dora-tiles{display:flex;gap:3px}
+.river{
+  display:grid;grid-template-columns:repeat(6,31px);grid-auto-rows:42px;
+  align-content:start;gap:4px;min-height:46px;margin-top:7px;
 }
-.river-left{
-  left:125px;top:50%;transform:translateY(-50%);
-  width:190px;max-height:190px;
-}
-.river-right{
-  right:125px;top:50%;transform:translateY(-50%);
-  width:190px;max-height:190px;
-}
-
-/* 牌の立体感 */
 .tile{
-  width:37px;height:51px;flex:0 0 37px;
-  display:flex;align-items:center;justify-content:center;
-  position:relative;overflow:hidden;
-  border-radius:4px 4px 5px 5px;
-  border:1px solid #c5c0ae;
-  background:linear-gradient(110deg,#fff 0%,#f8f6ec 65%,#d8d3c2 100%);
-  color:#202820;
-  box-shadow:1px 3px 2px #002b24a0,inset 1px 1px 2px #fff,inset -2px -2px 3px #b8b19e;
-  font-family:"Yu Mincho","Noto Serif JP",serif;
-  user-select:none;
+  width:44px;height:61px;flex:0 0 44px;
+  position:relative;display:flex;align-items:center;justify-content:center;
+  border-radius:6px 6px 5px 5px;
+  background:linear-gradient(105deg,#fffef7 0%,#f7f5e9 38%,#e7e2cf 100%);
+  border:1px solid #bdb7a4;
+  box-shadow:0 3px 0 #aaa38f,0 5px 7px #00170d88,inset 1px 1px 2px #fff,inset -2px -2px 4px #d2cbb8;
+  color:#20251f;font-family:"Yu Mincho","Noto Serif JP",serif;
+  user-select:none;transition:transform .12s,box-shadow .12s;
+  overflow:hidden;
 }
 .tile:after{
   content:"";position:absolute;left:4px;right:4px;bottom:2px;
-  height:3px;border-radius:2px;background:#b8b09c;
+  height:2px;border-radius:2px;background:#c3bba6;
 }
-.tile.man{color:#c52c32}
-.tile.pin{color:#2766b4}
-.tile.sou{color:#19804b}
-.tile.honor{color:#222a24}
-.tile.red{border:2px solid #d63732}
 .tile.selected{
-  transform:translateY(-15px);
-  box-shadow:0 0 0 2px #f6d78e,0 8px 13px #001a15;
+  transform:translateY(-13px);
+  box-shadow:0 0 0 2px var(--gold),0 8px 14px #0009;
 }
 .tile.clickable{cursor:pointer}
 .tile.clickable:hover{transform:translateY(-6px)}
-.tile-face{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
-
-/* 萬子 */
-.man-face{display:flex;flex-direction:column;align-items:center;line-height:1}
-.man-number{font-size:27px;font-weight:1000}
-.man-suit{font-size:11px;font-weight:900;margin-top:2px}
-
-/* 筒子：1～9個の丸を数えやすく配置 */
-.pips{
-  width:29px;height:41px;
-  display:grid;grid-template-columns:repeat(3,1fr);
-  grid-template-rows:repeat(3,1fr);
-  align-items:center;justify-items:center;
+.tile.man{color:#b3262d}
+.tile.pin{color:#172f4b}
+.tile.sou{color:#17613c}
+.tile.honor{color:#252a28}
+.tile.red-dora{border:2px solid #d83b35;box-shadow:0 3px 0 #a92a27,0 5px 7px #00170d88,inset 1px 1px 2px #fff}
+.tile.red-dora:before{
+  content:"赤";position:absolute;top:1px;right:2px;z-index:2;
+  color:#c92727;font:900 7px sans-serif;
 }
-.pip{
-  width:7px;height:7px;border-radius:50%;
-  background:currentColor;border:1px solid #ffffff55;
-  box-shadow:0 0 1px #333;
-}
-.pip.big{width:9px;height:9px}
-.pip.green{background:#258b55}
-.pip.red{background:#c83e37}
-.pip.blue{background:#286bb3}
-
-/* 索子：竹の模様を見分けやすく */
-.bamboo-grid{
-  width:29px;height:41px;
-  display:grid;grid-template-columns:repeat(3,1fr);
-  grid-template-rows:repeat(3,1fr);
-  align-items:center;justify-items:center;
-}
-.bamboo{
-  width:5px;height:12px;border-radius:3px;
-  background:linear-gradient(90deg,#12613c,#40a66a,#12613c);
-  border:1px solid #0d5934;
-  position:relative;
-}
-.bamboo:before,.bamboo:after{
-  content:"";position:absolute;width:5px;height:3px;
-  background:#d7e9b9;border-radius:5px;
-  left:-1px;
-}
-.bamboo:before{top:2px}
-.bamboo:after{bottom:2px}
-.bamboo-one{
-  width:8px;height:29px;border-radius:5px;
-  background:linear-gradient(90deg,#145b39,#67a75b,#145b39);
-}
-.bamboo-one:before{width:13px;height:6px;left:-7px;top:4px;transform:rotate(-25deg)}
-.bamboo-one:after{width:13px;height:6px;left:2px;bottom:5px;transform:rotate(25deg)}
-
-/* 字牌 */
-.honor-face{font-size:27px;font-weight:1000}
-.white-face{
-  width:22px;height:31px;border:2px solid #a9a99e;
-  border-radius:3px;background:#fff;
-  box-shadow:inset 0 0 3px #aaa;
-}
-.river-zone .tile{width:25px;height:35px;flex-basis:25px}
-.river-zone .man-number{font-size:16px}
-.river-zone .man-suit{font-size:7px}
-.river-zone .honor-face{font-size:17px}
-.river-zone .pips,.river-zone .bamboo-grid{transform:scale(.72)}
-.river-zone .white-face{width:14px;height:21px}
-
-/* 副露 */
-.meld{display:flex;gap:1px;padding:2px;background:#04352e;border:1px solid #c5b47877;border-radius:4px}
-.meld .tile{width:24px;height:34px;flex-basis:24px}
-.meld .man-number{font-size:16px}
-.meld .man-suit{font-size:7px}
-.meld .honor-face{font-size:17px}
-.meld .pips,.meld .bamboo-grid{transform:scale(.68)}
-.meld .white-face{width:14px;height:21px}
-
-/* 中央情報 */
-.center{
-  position:absolute;z-index:5;
-  left:50%;top:50%;transform:translate(-50%,-50%);
-  width:190px;min-height:145px;padding:11px 8px;
-  text-align:center;border:2px solid #d2b978;border-radius:10px;
-  background:linear-gradient(145deg,#0b302d,#071e1c);
-  box-shadow:0 7px 20px #001d1b99,inset 0 0 18px #1d5c4e66;
-}
-.center-title{font-size:9px;letter-spacing:2px;color:#c7b77f}
-.center-round{font-size:23px;font-weight:1000;color:#f4d995;margin:4px 0}
-.center-info{font-size:10px;color:#d4e1d7;margin:3px}
-.center-dora{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:6px}
-.center-dora-label{font-size:9px;color:#e9d79d}
-.center-dora .tile{width:24px;height:34px;flex-basis:24px}
-.center-dora .man-number{font-size:16px}
-.center-dora .man-suit{font-size:7px}
-.center-dora .honor-face{font-size:17px}
-.center-dora .pips,.center-dora .bamboo-grid{transform:scale(.65)}
-
-/* 自分の手牌 */
+.tile-face{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:3px}
+.man-face{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;gap:2px}
+.man-num{font-size:27px;font-weight:1000;writing-mode:vertical-rl;text-orientation:upright;letter-spacing:-3px}
+.man-suit{font-size:12px;font-weight:1000;writing-mode:vertical-rl}
+.honor-face{font-size:31px;font-weight:1000;line-height:1}
+.honor-face.white{font-size:0;border:2px solid #b8b5aa;border-radius:3px;width:27px;height:39px;background:linear-gradient(145deg,#fff,#eeeadd)}
+.tile-art{width:100%;height:100%;display:block;overflow:visible}
+.tile.discarded{width:31px;height:42px;flex-basis:31px;border-radius:4px}
+.discarded .man-num{font-size:19px}
+.discarded .man-suit{font-size:8px}
+.discarded .honor-face{font-size:22px}
+.discarded .tile-face{padding:2px}
+.meld .tile{width:31px;height:42px;flex-basis:31px}
+.meld .man-num{font-size:19px}
+.meld .man-suit{font-size:8px}
+.meld .honor-face{font-size:22px}
 .my-area{
-  position:absolute;z-index:6;left:9px;right:9px;bottom:7px;
-  padding:8px 10px 7px;border:1px solid #d8c27c;border-radius:10px;
-  background:linear-gradient(145deg,#063a34f5,#052822f5);
-  box-shadow:0 5px 20px #001c18a8;
+  position:relative;z-index:1;margin-top:12px;
+  background:#082319c9;border:1px solid #9b9a62;
+  border-radius:12px;padding:10px;
 }
-.my-info{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.my-name{font-size:12px;font-weight:1000}
-.my-score{font-size:14px;color:#f4d995;font-weight:1000}
-.my-sub{font-size:9px;color:#c4d8c9;margin-top:3px}
-.my-melds{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}
-
-/* 操作ボタンは手牌の上 */
-.action-area{
-  display:flex;justify-content:center;align-items:center;
-  flex-wrap:wrap;gap:7px;margin:5px 0 2px;
-}
-.action-area:empty{display:none}
-.action-btn{
-  min-width:70px;padding:8px 13px;border:1px solid #e7cd86;
-  border-radius:7px;color:white;font-weight:1000;
-  background:linear-gradient(#987744,#624725);
-  box-shadow:0 3px 5px #001b15;
-}
-.action-btn.win{background:linear-gradient(#b34c42,#762b28);border-color:#e5a08b}
-.action-btn.blue{background:linear-gradient(#386b79,#19434b);border-color:#8eb6b7}
-.action-btn.green{background:linear-gradient(#427a58,#204a36);border-color:#9bc29a}
-.action-btn.gold{background:linear-gradient(#b28a36,#74531c);border-color:#f1d58d}
+.my-info{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hand-rack{margin-top:10px;background:#082319e8;border:1px solid #b5a46c;box-shadow:inset 0 0 18px #00150c88}
 .my-hand{
-  display:flex;align-items:flex-end;justify-content:center;
-  gap:4px;min-height:88px;overflow-x:auto;overflow-y:hidden;
-  padding:18px 5px 7px;
+  display:flex;justify-content:center;align-items:flex-end;
+  gap:3px;overflow-x:auto;padding:18px 5px 10px;min-height:85px;
 }
-.my-hand .tile{
-  width:clamp(39px,4.4vw,57px);
-  height:clamp(56px,6.4vw,78px);
-  flex-basis:clamp(39px,4.4vw,57px);
+.my-hand .tile{width:clamp(38px,5vw,54px);height:clamp(55px,7vw,76px);flex-basis:clamp(38px,5vw,54px)}
+.my-hand .man-num{font-size:clamp(23px,3vw,33px)}
+.my-hand .man-suit{font-size:clamp(10px,1.4vw,14px)}
+.my-hand .honor-face{font-size:clamp(27px,3.5vw,37px)}
+.my-hand .tile-art{padding:2px}
+.my-hand .tile.gap-before{margin-left:12px}
+.notice{
+  margin:10px 0;padding:12px 15px;text-align:center;
+  border:1px solid #927c49;border-radius:9px;
+  color:#f5dfaa;background:#2b3422;font-weight:800;
 }
-.my-hand .man-number{font-size:clamp(24px,2.7vw,35px)}
-.my-hand .man-suit{font-size:clamp(9px,1vw,13px)}
-.my-hand .honor-face{font-size:clamp(25px,3vw,37px)}
-.my-hand .pips,.my-hand .bamboo-grid{transform:scale(1.18)}
-.my-hand .draw-gap{margin-left:17px}
-.notice{min-height:16px;text-align:center;font-size:10px;color:#ffe5a6}
-.table-tools{display:flex;justify-content:center;gap:8px;margin-top:3px}
-.table-tools button{
-  padding:5px 11px;border-radius:5px;
-  background:#163e35;color:#e9e2cd;border:1px solid #698474;font-size:10px;
+.actions{
+  display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;
+  margin:8px 0 2px;min-height:0;
 }
-.log{
-  margin-top:9px;padding:10px;max-height:100px;overflow:auto;
-  border:1px solid #385b4c;border-radius:8px;
-  background:#102923;color:#cbd9cf;font-size:11px;
+.actions .action{display:none}
+.actions .action.visible{display:inline-flex;align-items:center;justify-content:center}
+.my-area .actions{padding:7px 6px;border-bottom:1px solid #c8b16b55}
+.action{
+  min-width:76px;padding:10px 13px;background:#263f33;
+  border-color:#587561;font-size:13px;
 }
-.log-line{padding:2px 0;border-bottom:1px solid #ffffff0c}
-
-/* 結果 */
-.result-title{font-size:25px;color:var(--gold)}
-.result-row{display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #ffffff22}
-
-/* 小さい画面 */
-@media(max-width:760px){
-  header{height:40px;padding:0 9px}
-  .header-caption{display:none}
-  .game-wrap{padding:4px}
-  .table-frame{padding:5px;border-width:5px;border-radius:14px}
-  .table{height:calc(100dvh - 90px);min-height:700px;max-height:850px}
-  .seat{padding:4px}
-  .seat-top{top:6px;width:47%}
-  .seat-left{left:3px;width:62px}
-  .seat-right{right:3px;width:62px}
-  .seat-info{font-size:8px}
-  .seat-sub{font-size:7px}
-  .back-tile{width:12px;height:22px;flex-basis:12px}
-  .side-back .back-tile{width:18px;height:10px;flex-basis:10px}
-  .river-top{top:85px;width:48%}
-  .river-bottom{bottom:200px;width:48%}
-  .river-left{left:62px;width:125px}
-  .river-right{right:62px;width:125px}
-  .river-zone{grid-auto-rows:33px}
-  .center{width:137px;min-height:116px;padding:7px 4px}
-  .center-round{font-size:19px}
-  .center-info{font-size:8px}
-  .my-area{left:3px;right:3px;bottom:3px;padding:5px}
-  .my-hand{justify-content:flex-start;min-height:78px;gap:3px}
-  .my-hand .tile{width:clamp(34px,7.5vw,45px);height:clamp(49px,10.8vw,62px);flex-basis:clamp(34px,7.5vw,45px)}
-  .my-hand .draw-gap{margin-left:9px}
-  .action-btn{min-width:58px;padding:7px 9px;font-size:10px}
-  .table-tools button{font-size:9px}
+.action.good{background:linear-gradient(140deg,#9b7839,#70572b);border-color:#d5b66a}
+.action.danger{background:#6c2928;border-color:#a84d47}
+.action:disabled{filter:grayscale(.6)}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.detail,.log{
+  color:#d4e0d4;font-size:12px;line-height:1.8;
+  max-height:180px;overflow:auto;
+}
+.log-row{border-bottom:1px solid #ffffff12;padding:3px 0}
+.screen-title{font-size:24px;color:var(--gold);margin:0 0 8px}
+.result-score{font-size:30px;font-weight:1000;color:var(--gold);margin:18px 0}
+.result-row{display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #ffffff20}
+.result-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.result-actions button{flex:1}
+.hidden{display:none!important}
+@media(max-width:700px){
+  header{height:54px;padding:0 12px}
+  .header-sub{display:none}
+  .menu{margin:18px auto}
+  .hero{padding:34px 14px}
   .modes{grid-template-columns:1fr}
+  .mode{min-height:65px}
+  .table{min-height:470px;padding:7px;border-width:7px;border-radius:17px}
+  .opponents{gap:6px}
+  .player-box{padding:6px}
+  .player-name{font-size:11px}
+  .player-score{font-size:10px}
+  .back-tile{width:13px;height:22px}
+  .center{margin:9px auto;padding:9px}
+  .center-round{font-size:20px}
+  .my-hand{justify-content:flex-start;gap:3px;padding-top:14px}
+  .my-hand .tile{width:clamp(35px,7vw,46px);height:clamp(51px,10vw,65px);flex-basis:clamp(35px,7vw,46px)}
+  .info-grid{grid-template-columns:1fr}
+  .setting-row{align-items:flex-start;flex-direction:column}
+  select{width:100%}
 }
 </style>
 </head>
@@ -390,41 +283,50 @@ select{
 <body>
 <header>
   <div class="logo">GATE <span>MAHJONG</span></div>
-  <div class="header-caption">JAPANESE RIICHI MAHJONG</div>
+  <div class="header-sub">JAPANESE RIICHI MAHJONG</div>
 </header>
 
 <section id="menu" class="screen active">
   <main class="menu">
     <div class="hero">
-      <small>GATE SQUARE PRESENTS</small>
+      <div class="eyebrow">GATE SQUARE PRESENTS</div>
       <h1>GATE <span>MAHJONG</span></h1>
       <p>本格日本式リーチ麻雀</p>
     </div>
 
     <div class="panel">
-      <h2>対局モード</h2>
+      <h2>対局モードを選択</h2>
       <div class="modes">
-        <button class="mode" data-mode="sanma"><strong>三人東風戦</strong><small>3 PLAYERS</small></button>
-        <button class="mode selected" data-mode="tonpu"><strong>四人東風戦</strong><small>4 PLAYERS / EAST</small></button>
-        <button class="mode" data-mode="hanchan"><strong>四人半荘戦</strong><small>4 PLAYERS / EAST + SOUTH</small></button>
+        <button class="mode selected" data-mode="sanma">
+          <strong>三人東風戦</strong>
+          <small>3 PLAYERS / EAST</small>
+        </button>
+        <button class="mode" data-mode="tonpu">
+          <strong>四人東風戦</strong>
+          <small>4 PLAYERS / EAST</small>
+        </button>
+        <button class="mode" data-mode="hanchan">
+          <strong>四人半荘戦</strong>
+          <small>4 PLAYERS / EAST + SOUTH</small>
+        </button>
       </div>
     </div>
 
     <div class="panel">
       <h2>対局設定</h2>
-      <div class="setting">
-        <label for="difficulty">CPUレベル</label>
+      <div class="setting-row">
+        <label for="difficulty">CPUの強さ</label>
         <select id="difficulty">
-          <option value="1">レベル1・入門</option>
-          <option value="2">レベル2</option>
-          <option value="3">レベル3</option>
-          <option value="4">レベル4</option>
-          <option value="5">レベル5</option>
-          <option value="6">レベル6</option>
-          <option value="7">レベル7</option>
-          <option value="8">レベル8</option>
-          <option value="9">レベル9</option>
-          <option value="10" selected>レベル10・標準</option>
+          <option value="1">レベル01</option>
+          <option value="2">レベル02</option>
+          <option value="3">レベル03</option>
+          <option value="4">レベル04</option>
+          <option value="5">レベル05</option>
+          <option value="6">レベル06</option>
+          <option value="7">レベル07</option>
+          <option value="8">レベル08</option>
+          <option value="9">レベル09</option>
+          <option value="10" selected>レベル10（標準）</option>
           <option value="11">レベル11</option>
           <option value="12">レベル12</option>
           <option value="13">レベル13</option>
@@ -434,25 +336,27 @@ select{
           <option value="17">レベル17</option>
           <option value="18">レベル18</option>
           <option value="19">レベル19</option>
-          <option value="20">レベル20・最強</option>
+          <option value="20">レベル20</option>
         </select>
       </div>
-      <div class="setting">
+      <div class="setting-row">
         <label for="redDora">赤ドラ</label>
         <select id="redDora">
           <option value="yes" selected>あり</option>
           <option value="no">なし</option>
         </select>
       </div>
-      <button class="primary" id="startBtn">対局開始</button>
+      <button class="primary" id="start">対局開始</button>
     </div>
 
     <div class="panel">
-      <h2>ゲームについて</h2>
-      <p>・ログイン不要でプレイできます。</p>
-      <p>・三人麻雀、四人東風戦、四人半荘戦に対応します。</p>
-      <p>・手牌を選択して打牌します。</p>
-      <p>・鳴きや和了の操作ボタンは可能な場合だけ表示します。</p>
+      <h2>ゲーム情報</h2>
+      <p>・ログイン不要でプレイ可能</p>
+      <p>・三人麻雀、四人麻雀に対応</p>
+      <p>・CPUとの対局</p>
+      <p>・役判定、符計算、点数計算エンジンを使用</p>
+      <p>・リーチ、ロン、ツモ、チー、ポン、暗槓、北抜きに対応するゲームエンジン</p>
+      <p style="color:#a8b9ad;font-size:11px">※実際の対局ルールやCPUの鳴き判断は、読み込む麻雀エンジンの実装範囲に依存します。</p>
     </div>
   </main>
 </section>
@@ -464,73 +368,86 @@ select{
         <span id="modeLabel">四人東風戦</span>
         <span id="roundLabel">東1局</span>
         <span id="wallLabel">残り0枚</span>
-        <span id="honbaLabel">0本場</span>
-        <span id="levelLabel">CPU Lv.10</span>
+        <span id="doraLabel">ドラ</span>
       </div>
-      <button class="secondary" id="exitBtn">対局終了</button>
+      <button class="secondary" id="back">対局終了</button>
     </div>
 
-    <div class="table-frame">
-      <div class="table">
-        <div id="seatTop" class="seat seat-top"></div>
-        <div id="seatLeft" class="seat seat-left"></div>
-        <div id="seatRight" class="seat seat-right"></div>
+    <div class="table">
+      <div id="opponents" class="opponents"></div>
 
-        <div id="riverTop" class="river-zone river-top"></div>
-        <div id="riverLeft" class="river-zone river-left"></div>
-        <div id="riverRight" class="river-zone river-right"></div>
-        <div id="riverBottom" class="river-zone river-bottom"></div>
-
-        <div class="center">
-          <div class="center-title">GATE MAHJONG</div>
-          <div class="center-round" id="centerRound">東1局</div>
-          <div class="center-info" id="centerHonba">0本場</div>
-          <div class="center-info" id="centerKyotaku">供託 0本</div>
-          <div class="center-info" id="centerWall">牌山 残り0枚</div>
-          <div class="center-info" id="turnLabel">あなたの番</div>
-          <div class="center-dora">
-            <span class="center-dora-label">ドラ</span>
-            <div id="doraTiles" style="display:flex;gap:3px"></div>
-          </div>
+      <div class="center">
+        <div class="center-round" id="centerRound">東1局</div>
+        <div class="center-stats">
+          <span id="centerHonba">0本場</span>
+          <span id="centerPoints">供託 0</span>
+          <span id="centerWall">残り0枚</span>
         </div>
-
-        <div class="my-area">
-          <div class="my-info">
-            <div>
-              <div class="my-name" id="myName">あなた・東家</div>
-              <div class="my-sub" id="mySub">通常</div>
-            </div>
-            <div class="my-score" id="myScore">25,000点</div>
-          </div>
-
-          <div class="my-melds" id="myMelds"></div>
-
-          <!-- 操作ボタンは手牌の直上 -->
-          <div class="action-area" id="actionArea"></div>
-
-          <div class="my-hand" id="myHand"></div>
-          <div class="notice" id="notice">牌を選択してください。</div>
-          <div class="table-tools">
-            <button id="sortBtn">理牌</button>
-            <button id="clearBtn">選択解除</button>
-          </div>
+        <div id="turnLabel" style="margin-top:7px;font-size:12px;color:#e7d49b">あなたの番</div>
+        <div class="dora-area">
+          <span class="dora-label">ドラ表示牌</span>
+          <div id="doraTiles" class="dora-tiles"></div>
         </div>
+      </div>
+
+      <div class="my-area">
+        <div class="my-info">
+          <div>
+            <div class="player-name" id="myName">あなた（東家）</div>
+            <div class="player-meta" id="myWind">東家</div>
+          </div>
+          <div class="player-score" id="myScore">25,000点</div>
+        </div>
+        <div id="myMelds" class="meld-area"></div>
+        <div id="myRiver" class="river"></div>
       </div>
     </div>
 
-    <div class="log" id="log"></div>
+    <div class="notice" id="notice">対局開始</div>
+    <div class="my-area hand-rack">
+      <div class="my-info"><strong>あなたの手牌</strong><span id="handCount"></span></div>
+      <div class="actions">
+      <button class="action good" id="discardBtn">打牌</button>
+      <button class="action good" id="riichiBtn">リーチ</button>
+      <button class="action good" id="tsumoBtn">ツモ</button>
+      <button class="action good" id="ronBtn">ロン</button>
+      <button class="action" id="chiBtn">チー</button>
+      <button class="action" id="ponBtn">ポン</button>
+      <button class="action" id="ankanBtn">暗槓</button>
+      <button class="action" id="kakanBtn">加槓</button>
+      <button class="action" id="nukiBtn">北抜き</button>
+      <button class="action" id="passBtn">見送る</button>
+      <button class="action" id="sortBtn">手牌整理</button>
+      </div>
+      <div id="hand" class="my-hand"></div>
+    </div>
+
+    <div class="info-grid">
+      <div class="panel">
+        <h2>対局情報</h2>
+        <div id="detail" class="detail">対局情報を表示します。</div>
+      </div>
+      <div class="panel">
+        <h2>対局履歴</h2>
+        <div id="log" class="log"></div>
+      </div>
+    </div>
   </main>
 </section>
 
 <section id="resultScreen" class="screen">
   <main class="menu">
     <div class="panel">
-      <div class="result-title" id="resultTitle">対局結果</div>
-      <p id="resultMessage"></p>
-      <div id="resultRows"></div>
-      <button class="primary" id="nextBtn">次の局へ</button>
-      <button class="secondary" id="againBtn">もう一度対局</button>
-      <button class="secondary" id="menuBtn">メニューへ</button>
+      <div class="eyebrow">GAME RESULT</div>
+      <h1 class="screen-title" id="resultTitle">対局終了</h1>
+      <div id="resultMessage"></div>
+      <div class="result-score" id="finalScore"></div>
+      <div id="resultDetail"></div>
+      <div class="result-actions">
+        <button class="primary" id="nextHand">次の局へ</button>
+        <button class="secondary" id="again">もう一度対局</button>
+        <button class="secondary" id="resultMenu">メニューへ</button>
+      </div>
     </div>
   </main>
 </section>
@@ -543,848 +460,854 @@ select{
 "use strict";
 
 const $ = id => document.getElementById(id);
-const tileId = tile => typeof tile === "number" ? tile : tile.id;
+const tileId = t => typeof t === "number" ? t : t.id;
 
 let game = null;
-let mode = "tonpu";
+let mode = "sanma";
 let selected = -1;
 let cpuBusy = false;
 let cpuTimer = null;
-let resultShown = false;
-let cpuLevel = 10;
+let lastResultShown = false;
 
-const WINDS = ["東","南","西","北"];
-const HONORS = ["東","南","西","北","白","發","中"];
-const MAN_NUMBERS = ["一","二","三","四","五","六","七","八","九"];
-
-/* 画面 */
-function showScreen(id){
-  ["menu","game","resultScreen"].forEach(name=>{
-    $(name).classList.toggle("active",name===id);
-  });
-}
-
-/* モード */
-document.querySelectorAll(".mode").forEach(btn=>{
-  btn.addEventListener("click",()=>{
-    document.querySelectorAll(".mode").forEach(b=>b.classList.remove("selected"));
-    btn.classList.add("selected");
-    mode=btn.dataset.mode;
+document.querySelectorAll(".mode").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".mode").forEach(b => b.classList.remove("selected"));
+    button.classList.add("selected");
+    mode = button.dataset.mode;
   });
 });
 
-/* CPUレベルを既存AIの3段階へ変換
-   ※既存AIエンジン自体はレベル3段階のため、
-   画面上の20段階をそのまま20種類の思考力としては扱えません。 */
-function aiTier(level){
-  if(level<=6)return 1;
-  if(level<=13)return 2;
-  return 3;
-}
+/* -----------------------------
+   TILE ART
+----------------------------- */
 
-function suitOf(id){
-  if(id<9)return "man";
-  if(id<18)return "pin";
-  if(id<27)return "sou";
+const honorNames = ["東","南","西","北","白","發","中"];
+
+function tileGroup(id) {
+  if (id < 9) return "man";
+  if (id < 18) return "pin";
+  if (id < 27) return "sou";
   return "honor";
 }
 
-/* 筒子の丸の配置 */
-const PIN_LAYOUT={
-  1:[4],
-  2:[0,8],
-  3:[0,4,8],
-  4:[0,2,6,8],
-  5:[0,2,4,6,8],
-  6:[0,2,3,5,6,8],
-  7:[0,1,2,4,6,7,8],
-  8:[0,1,2,3,5,6,7,8],
-  9:[0,1,2,3,4,5,6,7,8]
-};
+function svgNode(tag, attrs = {}) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,String(value));
+  return node;
+}
 
-/* 索子の竹の配置 */
-const SOU_LAYOUT={
-  1:[4],
-  2:[0,8],
-  3:[0,4,8],
-  4:[0,2,6,8],
-  5:[0,2,4,6,8],
-  6:[0,1,3,5,7,8],
-  7:[0,1,2,4,6,7,8],
-  8:[0,1,2,3,5,6,7,8],
-  9:[0,1,2,3,4,5,6,7,8]
-};
+function addPinArt(face, count, red) {
+  const svg = svgNode("svg",{viewBox:"0 0 100 140",class:"tile-art",role:"img","aria-label":count+"筒"});
+  const positions = {
+    1:[[50,70]],
+    2:[[50,25],[50,115]],
+    3:[[50,22],[50,70],[50,118]],
+    4:[[28,30],[72,30],[28,110],[72,110]],
+    5:[[28,30],[72,30],[50,70],[28,110],[72,110]],
+    6:[[28,24],[72,24],[28,70],[72,70],[28,116],[72,116]],
+    7:[[28,22],[72,22],[28,66],[72,66],[50,92],[28,118],[72,118]],
+    8:[[28,22],[72,22],[28,54],[72,54],[28,86],[72,86],[28,118],[72,118]],
+    9:[[28,22],[72,22],[28,70],[50,70],[72,70],[28,118],[72,118],[50,22],[50,118]]
+  }[count];
+  positions.forEach(([x,y],i)=>{
+    const color = red && count===5 ? "#c6292f" : (i%3===0 ? "#1e466d" : i%3===1 ? "#a52b32" : "#1e6847");
+    const g=svgNode("g",{transform:`translate(${x} ${y})`});
+    g.appendChild(svgNode("circle",{r:13,fill:"#f8f7ee",stroke:color,"stroke-width":2.8}));
+    g.appendChild(svgNode("circle",{r:9.5,fill:"none",stroke:color,"stroke-width":1.8}));
+    g.appendChild(svgNode("circle",{r:5.5,fill:"none",stroke:color,"stroke-width":1.6}));
+    g.appendChild(svgNode("circle",{r:2.2,fill:color}));
+    svg.appendChild(g);
+  });
+  face.appendChild(svg);
+}
 
-function makeTile(tile,options={}){
-  const id=tileId(tile);
-  const suit=suitOf(id);
-  const el=document.createElement("div");
-
-  el.className="tile "+suit;
-  if(tile&&typeof tile==="object"&&tile.red)el.classList.add("red");
-  if(options.selected)el.classList.add("selected");
-  if(options.clickable)el.classList.add("clickable");
-
-  const face=document.createElement("div");
-  face.className="tile-face";
-
-  if(suit==="man"){
-    const wrap=document.createElement("div");
-    wrap.className="man-face";
-
-    const number=document.createElement("div");
-    number.className="man-number";
-    number.textContent=MAN_NUMBERS[id%9];
-
-    const label=document.createElement("div");
-    label.className="man-suit";
-    label.textContent="萬";
-
-    wrap.append(number,label);
-    face.append(wrap);
-
-  }else if(suit==="pin"){
-    const pips=document.createElement("div");
-    pips.className="pips";
-    const number=id%9+1;
-
-    PIN_LAYOUT[number].forEach(position=>{
-      const pip=document.createElement("span");
-      pip.className="pip";
-      if(number===1)pip.classList.add("big");
-      if(number===5&&position===4)pip.classList.add("red");
-      pips.append(pip);
-    });
-
-    for(let i=pips.children.length;i<9;i++){
-      const empty=document.createElement("span");
-      empty.style.visibility="hidden";
-      pips.append(empty);
+function addSouArt(face, count, red) {
+  const svg = svgNode("svg",{viewBox:"0 0 100 140",class:"tile-art",role:"img","aria-label":count+"索"});
+  if (count===1) {
+    // 索子一番：竹と鳥を組み合わせた伝統牌風の意匠
+    svg.appendChild(svgNode("path",{d:"M49 118 C35 95 65 75 49 48 C42 35 43 22 52 12",fill:"none",stroke:red?"#bd2930":"#17613c","stroke-width":7,"stroke-linecap":"round"}));
+    svg.appendChild(svgNode("path",{d:"M48 67 Q20 48 19 29 Q43 34 52 54 Q62 28 82 25 Q79 52 53 70",fill:"#3d8b58",stroke:"#155333","stroke-width":2}));
+    svg.appendChild(svgNode("path",{d:"M48 86 Q23 76 17 59 Q39 58 51 76 Q65 58 82 59 Q76 80 52 88",fill:"#6aa45f",stroke:"#155333","stroke-width":2}));
+    svg.appendChild(svgNode("path",{d:"M53 48 Q68 33 78 39 Q85 45 73 53 L60 58 Z",fill:"#f1e5bd",stroke:"#31543b","stroke-width":2}));
+    svg.appendChild(svgNode("circle",{cx:72,cy:43,r:2,fill:"#17251b"}));
+    svg.appendChild(svgNode("path",{d:"M77 47 l10 3 -10 2",fill:"none",stroke:"#b52b2b","stroke-width":2}));
+  } else {
+    const cols = count<=4 ? 2 : 3;
+    const rows = Math.ceil(count/cols);
+    const spacingX = cols===2 ? 34 : 25;
+    const spacingY = rows>=4 ? 28 : 34;
+    const startX = 50-(cols-1)*spacingX/2;
+    const startY = 70-(rows-1)*spacingY/2;
+    for(let i=0;i<count;i++){
+      const col=i%cols, row=Math.floor(i/cols);
+      const x=startX+col*spacingX, y=startY+row*spacingY;
+      const color=red && count===5 ? "#c52d36" : (i%2===0 ? "#17613c" : "#28784a");
+      const g=svgNode("g",{transform:`translate(${x} ${y}) rotate(${(i%2?7:-7)})`});
+      g.appendChild(svgNode("rect",{x:-5,y:-12,width:10,height:24,rx:3,fill:color,stroke:"#10452d","stroke-width":1.2}));
+      g.appendChild(svgNode("path",{d:"M-3 -5 H3 M-3 4 H3",stroke:"#d9e8c8","stroke-width":1.3}));
+      g.appendChild(svgNode("path",{d:"M0 -9 l-3 -5 M0 9 l3 5",stroke:"#d9e8c8","stroke-width":1.1}));
+      svg.appendChild(g);
     }
-    face.append(pips);
-
-  }else if(suit==="sou"){
-    const grid=document.createElement("div");
-    grid.className="bamboo-grid";
-    const number=id%9+1;
-
-    if(number===1){
-      const bird=document.createElement("span");
-      bird.className="bamboo bamboo-one";
-      grid.append(bird);
-      for(let i=1;i<9;i++){
-        const empty=document.createElement("span");
-        empty.style.visibility="hidden";
-        grid.append(empty);
-      }
-    }else{
-      SOU_LAYOUT[number].forEach(()=>{
-        const bamboo=document.createElement("span");
-        bamboo.className="bamboo";
-        grid.append(bamboo);
-      });
-      while(grid.children.length<9){
-        const empty=document.createElement("span");
-        empty.style.visibility="hidden";
-        grid.append(empty);
-      }
-    }
-    face.append(grid);
-
-  }else{
-    const honor=document.createElement("div");
-    honor.className="honor-face";
-
-    if(id===31){
-      honor.classList.add("white-face");
-    }else{
-      honor.textContent=HONORS[id-27]||"?";
-    }
-    face.append(honor);
   }
+  face.appendChild(svg);
+}
 
-  el.append(face);
+function makeTile(tile, options = {}) {
+  const id = tileId(tile);
+  const red = typeof tile === "object" && !!tile.red;
+  const group = tileGroup(id);
+  const el = document.createElement("div");
+  el.className = "tile " + group;
+  if (red) el.classList.add("red-dora");
+  if (options.discarded) el.classList.add("discarded");
+  if (options.clickable) el.classList.add("clickable");
+  if (options.selected) el.classList.add("selected");
 
-  if(options.clickable){
-    el.addEventListener("click",()=>{
-      if(!game||cpuBusy||game.ended)return;
-      if(game.turn!==0||game.currentPhase!=="discard")return;
+  const face = document.createElement("div");
+  face.className = "tile-face";
 
-      const player=game.players[0];
-      if(player.riichi&&player.lastDraw!==player.hand[options.index])return;
+  if (group === "man") {
+    const box = document.createElement("div");
+    box.className = "man-face";
+    const number = document.createElement("div");
+    number.className = "man-num";
+    number.textContent = ["一","二","三","四","五","六","七","八","九"][id] || "?";
+    const suit = document.createElement("div");
+    suit.className = "man-suit";
+    suit.textContent = "萬";
+    box.append(number,suit);
+    face.appendChild(box);
+  } else if (group === "pin") {
+    addPinArt(face,id%9+1,red);
+  } else if (group === "sou") {
+    addSouArt(face,id%9+1,red);
+  } else {
+    const honor = document.createElement("div");
+    honor.className = "honor-face";
+    if (id === 31) {
+      honor.classList.add("white");
+      honor.setAttribute("aria-label","白");
+    } else {
+      honor.textContent = honorNames[id-27] || "?";
+      if(id===32) honor.style.color="#167044";
+      if(id===33) honor.style.color="#bd2931";
+    }
+    face.appendChild(honor);
+  }
+  el.appendChild(face);
 
-      selected=options.index;
+  if (options.clickable) {
+    el.addEventListener("click", () => {
+      if (!game || cpuBusy || game.turn !== 0 || game.currentPhase !== "discard") return;
+      selected = options.index;
       render();
     });
   }
   return el;
 }
 
-/* 手牌を並べる。ツモ牌は最後に置く */
-function moveDrawnTileToRight(player){
-  if(!player||!player.lastDraw)return;
-  const index=player.hand.indexOf(player.lastDraw);
-  if(index>=0&&index!==player.hand.length-1){
-    const drawn=player.hand.splice(index,1)[0];
-    player.hand.push(drawn);
-  }
+function tileName(tile) {
+  const id = tileId(tile);
+  let name = MahjongRule.tile.name(id);
+  if (typeof tile === "object" && tile.red) name = "赤" + name;
+  return name;
 }
 
-/* 打牌後に手牌を理牌 */
-function sortPlayerHand(player){
-  player.hand.sort((a,b)=>{
-    const diff=tileId(a)-tileId(b);
-    if(diff!==0)return diff;
-    return Number(!!a.red)-Number(!!b.red);
+function renderRiver(container, river) {
+  container.innerHTML = "";
+  (river || []).forEach(tile => {
+    const el = makeTile(tile, {discarded:true});
+    if (tile.riichi) el.style.transform = "rotate(90deg)";
+    if (tile.called) el.style.opacity = ".35";
+    container.appendChild(el);
   });
 }
 
-/* 小さい牌 */
-function renderSmallTiles(root,tiles){
-  root.innerHTML="";
-  (tiles||[]).forEach(tile=>root.append(makeTile(tile)));
-}
-
-/* 捨て牌を6枚ずつ */
-function renderRiver(root,river){
-  root.innerHTML="";
-  (river||[]).forEach(tile=>{
-    const el=makeTile(tile);
-    if(tile.riichi)el.style.transform="rotate(90deg)";
-    if(tile.called)el.style.opacity=".35";
-    root.append(el);
-  });
-}
-
-/* 副露 */
-function renderMelds(root,melds){
-  root.innerHTML="";
-  (melds||[]).forEach(meld=>{
-    const group=document.createElement("div");
-    group.className="meld";
-    MahjongRule.meldTiles(meld).forEach((id,index)=>{
-      const el=makeTile(id);
-      if(meld.type==="ankan"&&(index===0||index===3)){
-        el.style.background="linear-gradient(135deg,#174b45,#062b27)";
-        el.style.borderColor="#c5ad6d";
+function renderMelds(container, melds) {
+  container.innerHTML = "";
+  (melds || []).forEach(meld => {
+    const group = document.createElement("div");
+    group.className = "meld";
+    (meld.tiles || []).forEach((tile, index) => {
+      let value = typeof tile === "number" ? tile : tile;
+      const tileElement = makeTile(value);
+      if (meld.type === "ankan" && (index === 0 || index === 3)) {
+        tileElement.classList.add("back");
       }
-      group.append(el);
+      group.appendChild(tileElement);
     });
-    root.append(group);
+    container.appendChild(group);
   });
 }
 
-function roundName(){
-  return (WINDS[game.roundWind]||"東")+(game.handNumber+1)+"局";
-}
+/* -----------------------------
+   GAME START
+----------------------------- */
 
-function seatName(index){
-  const relative=(index-game.dealer+game.count)%game.count;
-  return WINDS[relative]+"家";
-}
-
-function renderBackHand(root,count,side=false){
-  root.innerHTML="";
-  root.classList.toggle("side-back",side);
-  for(let i=0;i<count;i++){
-    const tile=document.createElement("span");
-    tile.className="back-tile";
-    root.append(tile);
-  }
-}
-
-function renderOpponent(index,root){
-  const player=game.players[index];
-  root.innerHTML="";
-  root.classList.toggle("active",game.turn===index);
-
-  const info=document.createElement("div");
-  info.className="seat-info";
-
-  const name=document.createElement("span");
-  name.className="seat-name";
-  name.textContent=player.name+"・"+seatName(index);
-
-  const score=document.createElement("span");
-  score.className="seat-score";
-  score.textContent=player.score.toLocaleString()+"点";
-  info.append(name,score);
-
-  const sub=document.createElement("div");
-  sub.className="seat-sub";
-  sub.textContent=(player.riichi?"リーチ中":"通常")+"　副露"+player.melds.length+"組";
-
-  const backs=document.createElement("div");
-  backs.className="back-hand";
-  renderBackHand(backs,player.hand.length,index!==1);
-
-  const melds=document.createElement("div");
-  melds.className="seat-melds";
-  renderMelds(melds,player.melds);
-
-  root.append(info,sub,backs,melds);
-}
-
-/* 操作ボタンを状況に応じて生成 */
-function renderActions(){
-  const root=$("actionArea");
-  root.innerHTML="";
-  if(!game||game.ended||cpuBusy)return;
-
-  const me=game.players[0];
-  const myTurn=game.turn===0&&game.currentPhase==="discard";
-  const claim=game.currentPhase==="claim"&&
-    game.currentDiscard&&game.currentDiscard.player!==0;
-
-  function add(label,fn,style=""){
-    const button=document.createElement("button");
-    button.className="action-btn "+style;
-    button.textContent=label;
-    button.addEventListener("click",fn);
-    root.append(button);
-  }
-
-  if(claim){
-    if(MahjongGame.canRon(game,0))add("ロン",doRon,"win");
-    if(MahjongGame.canPon(game,0))add("ポン",doPon,"green");
-    if(MahjongGame.canChi(game,0))add("チー",doChi,"blue");
-    if(root.children.length)add("スキップ",skipClaim);
+function startGame() {
+  if (typeof MahjongRule === "undefined" ||
+      typeof MahjongAI === "undefined" ||
+      typeof MahjongGame === "undefined") {
+    alert("麻雀エンジンを読み込めません。3つのJSファイルがindex.htmlと同じ場所にあるか確認してください。");
     return;
   }
 
-  if(!myTurn)return;
-
-  if(MahjongGame.canTsumo(game,0))add("ツモ",doTsumo,"win");
-  if(MahjongGame.canRiichi(game,0))add("リーチ",doRiichi,"gold");
-
-  const counts=MahjongRule.counts(me.hand);
-  counts.forEach((count,id)=>{
-    if(count===4&&MahjongGame.canAnkan(game,0,id)){
-      add("暗槓 "+MahjongRule.tile.name(id),()=>doAnkan(id),"");
-    }
-  });
-
-  if(mode==="sanma"){
-    const northIndex=me.hand.findIndex(t=>tileId(t)===30);
-    if(northIndex>=0)add("北抜き",()=>doNuki(northIndex),"blue");
-  }
-
-  if(selected>=0)add("打牌",doDiscard,"win");
-}
-
-/* 全画面更新 */
-function render(){
-  if(!game)return;
-
-  const me=game.players[0];
-  const round=roundName();
-
-  $("modeLabel").textContent=
-    mode==="sanma"?"三人東風戦":
-    mode==="tonpu"?"四人東風戦":"四人半荘戦";
-
-  $("roundLabel").textContent=round;
-  $("centerRound").textContent=round;
-  $("wallLabel").textContent="残り"+game.wall.length+"枚";
-  $("honbaLabel").textContent=game.honba+"本場";
-  $("levelLabel").textContent="CPU Lv."+cpuLevel;
-
-  $("centerHonba").textContent=game.honba+"本場";
-  $("centerKyotaku").textContent="供託 "+game.kyotaku+"本";
-  $("centerWall").textContent="牌山 残り"+game.wall.length+"枚";
-  $("turnLabel").textContent=game.turn===0?"あなたの番":game.players[game.turn].name+"の番";
-
-  $("myName").textContent=me.name+"・"+seatName(0);
-  $("mySub").textContent=me.riichi?"リーチ中":"通常";
-  $("myScore").textContent=me.score.toLocaleString()+"点";
-
-  const dora=$("doraTiles");
-  dora.innerHTML="";
-  (game.doraIndicators||[]).forEach(id=>dora.append(makeTile(id)));
-
-  renderOpponent(1,$("seatTop"));
-
-  if(game.count===4){
-    renderOpponent(2,$("seatLeft"));
-    renderOpponent(3,$("seatRight"));
-    $("seatLeft").classList.remove("hidden");
-    $("seatRight").classList.remove("hidden");
-  }else{
-    renderOpponent(2,$("seatLeft"));
-    $("seatRight").classList.add("hidden");
-  }
-
-  renderRiver($("riverTop"),game.players[1].river);
-  renderRiver($("riverBottom"),me.river);
-
-  if(game.count===4){
-    renderRiver($("riverLeft"),game.players[2].river);
-    renderRiver($("riverRight"),game.players[3].river);
-  }else{
-    renderRiver($("riverLeft"),game.players[2].river);
-    $("riverRight").innerHTML="";
-  }
-
-  renderMelds($("myMelds"),me.melds);
-
-  const hand=$("myHand");
-  hand.innerHTML="";
-
-  me.hand.forEach((tile,index)=>{
-    const el=makeTile(tile,{
-      clickable:true,
-      selected:index===selected,
-      index
-    });
-    if(tile===me.lastDraw&&index===me.hand.length-1){
-      el.classList.add("draw-gap");
-    }
-    hand.append(el);
-  });
-
-  $("notice").textContent=
-    cpuBusy?"CPUが考えています…":
-    game.turn===0?"手牌を選択して打牌してください。":
-    game.players[game.turn].name+"の手番です。";
-
-  renderLog();
-  renderActions();
-}
-
-function renderLog(){
-  const root=$("log");
-  root.innerHTML="";
-  (game.history||[]).slice(0,18).forEach(item=>{
-    const line=document.createElement("div");
-    line.className="log-line";
-    line.textContent="・"+item.message;
-    root.append(line);
-  });
-}
-
-/* 打牌 */
-function doDiscard(){
-  if(!game||cpuBusy||game.turn!==0||game.currentPhase!=="discard")return;
-  if(selected<0){
-    $("notice").textContent="捨てる牌を選択してください。";
-    return;
-  }
-
-  try{
-    MahjongGame.discard(game,0,selected);
-    selected=-1;
-    sortPlayerHand(game.players[0]);
-    render();
-    resolveAfterDiscard();
-  }catch(error){
-    $("notice").textContent=error.message;
-  }
-}
-
-/* リーチ */
-function doRiichi(){
-  try{
-    MahjongGame.riichi(game,0);
-    render();
-  }catch(error){
-    $("notice").textContent=error.message;
-  }
-}
-
-/* 和了 */
-function doTsumo(){
-  try{
-    MahjongGame.tsumo(game,0);
-    showResult();
-  }catch(error){
-    $("notice").textContent=error.message;
-  }
-}
-function doRon(){
-  try{
-    MahjongGame.ron(game,0);
-    showResult();
-  }catch(error){
-    $("notice").textContent=error.message;
-  }
-}
-
-/* ポン */
-function doPon(){
-  const id=game.currentDiscard.tile.id;
-  const used=game.players[0].hand
-    .filter(t=>tileId(t)===id).slice(0,2).map(tileId);
-  try{
-    MahjongGame.call(game,0,"pon",used);
-    selected=-1;
-    render();
-  }catch(error){
-    $("notice").textContent=error.message;
-  }
-}
-
-/* チー */
-function chiChoices(hand,target){
-  const counts=MahjongRule.counts(hand);
-  const rank=target%9;
-  return [
-    rank>=2&&counts[target-2]&&counts[target-1]?[target-2,target-1]:null,
-    rank>=1&&rank<=7&&counts[target-1]&&counts[target+1]?[target-1,target+1]:null,
-    rank<=6&&counts[target+1]&&counts[target+2]?[target+1,target+2]:null
-  ].filter(Boolean);
-}
-
-function doChi(){
-  const target=game.currentDiscard.tile.id;
-  const choices=chiChoices(game.players[0].hand,target);
-  if(!choices.length)return;
-
-  let chosen=choices[0];
-  if(choices.length>1){
-    const answer=prompt(
-      "チーする組み合わせを選択してください。\n"+
-      choices.map((ids,i)=>(i+1)+"："+ids.map(id=>MahjongRule.tile.name(id)).join("・")).join("\n"),
-      "1"
-    );
-    if(answer===null)return;
-    const index=Number(answer)-1;
-    if(!choices[index])return;
-    chosen=choices[index];
-  }
-
-  try{
-    MahjongGame.call(game,0,"chi",chosen);
-    selected=-1;
-    render();
-  }catch(error){
-    $("notice").textContent=error.message;
-  }
-}
-
-/* スキップ */
-function skipClaim(){
-  if(!game||game.currentPhase!=="claim")return;
-  MahjongGame.nextTurn(game);
-  render();
-  runCPU();
-}
-
-/* 暗槓 */
-function doAnkan(id){
-  try{
-    MahjongGame.ankan(game,0,id);
-    selected=-1;
-    moveDrawnTileToRight(game.players[0]);
-    render();
-  }catch(error){
-    $("notice").textContent=error.message;
-  }
-}
-
-/* 北抜き */
-function doNuki(index){
-  try{
-    MahjongGame.nuki(game,0,index);
-    selected=-1;
-    moveDrawnTileToRight(game.players[0]);
-    render();
-  }catch(error){
-    $("notice").textContent=error.message;
-  }
-}
-
-/* CPUの捨て牌後の処理 */
-function resolveAfterDiscard(){
-  if(!game||game.ended)return;
-  const discard=game.currentDiscard;
-  if(!discard)return;
-
-  /* ロンを最優先 */
-  for(let i=0;i<game.count;i++){
-    if(i===discard.player)continue;
-    if(MahjongGame.canRon(game,i)){
-      if(i===0){
-        render();
-        $("notice").textContent="ロンできます。";
-        return;
-      }
-      try{
-        MahjongGame.ron(game,i);
-        showResult();
-        return;
-      }catch(error){
-        console.warn(error);
-      }
-    }
-  }
-
-  /* CPUのポン */
-  for(let i=1;i<game.count;i++){
-    if(i===discard.player||!MahjongGame.canPon(game,i))continue;
-
-    const id=discard.tile.id;
-    const used=game.players[i].hand
-      .filter(t=>tileId(t)===id).slice(0,2).map(tileId);
-
-    try{
-      MahjongGame.call(game,i,"pon",used);
-      render();
-      runCPU();
-      return;
-    }catch(error){
-      console.warn(error);
-    }
-  }
-
-  /* 人間が鳴ける場合は選択待ち */
-  if(discard.player!==0&&
-    (MahjongGame.canPon(game,0)||MahjongGame.canChi(game,0))){
-    render();
-    return;
-  }
-
-  /* 次のCPUがチーできる場合 */
-  const next=(discard.player+1)%game.count;
-  if(next!==0&&MahjongGame.canChi(game,next)){
-    const choices=chiChoices(game.players[next].hand,discard.tile.id);
-    if(choices.length){
-      try{
-        MahjongGame.call(game,next,"chi",choices[0]);
-        render();
-        runCPU();
-        return;
-      }catch(error){
-        console.warn(error);
-      }
-    }
-  }
-
-  MahjongGame.nextTurn(game);
-  render();
-  runCPU();
-}
-
-/* CPU進行 */
-function runCPU(){
-  if(!game||game.ended||cpuBusy)return;
-
-  if(game.currentPhase==="claim"){
-    resolveAfterDiscard();
-    return;
-  }
-
-  if(game.turn===0){
-    if(game.currentPhase==="draw"){
-      try{
-        MahjongGame.draw(game,0);
-        moveDrawnTileToRight(game.players[0]);
-      }catch(error){
-        if(game.ended){showResult();return}
-        console.error(error);
-      }
-    }
-    render();
-    return;
-  }
-
-  cpuBusy=true;
-  render();
-
-  cpuTimer=setTimeout(()=>{
-    if(!game||game.ended){
-      cpuBusy=false;
-      return;
-    }
-
-    try{
-      const index=game.turn;
-      const player=game.players[index];
-
-      if(game.currentPhase==="draw"){
-        MahjongGame.draw(game,index);
-        moveDrawnTileToRight(player);
-      }
-
-      if(game.ended){
-        cpuBusy=false;
-        showResult();
-        return;
-      }
-
-      if(MahjongGame.canTsumo(game,index)){
-        MahjongGame.tsumo(game,index);
-        cpuBusy=false;
-        showResult();
-        return;
-      }
-
-      const discardIndex=MahjongAI.chooseDiscard({
-        hand:player.hand,
-        melds:player.melds,
-        state:game,
-        playerIndex:index,
-        difficulty:aiTier(cpuLevel)
-      });
-
-      if(discardIndex<0)throw new Error("CPUの打牌候補がありません");
-
-      MahjongGame.discard(game,index,discardIndex);
-      sortPlayerHand(player);
-
-      cpuBusy=false;
-      render();
-      resolveAfterDiscard();
-
-    }catch(error){
-      cpuBusy=false;
-      console.error(error);
-      $("notice").textContent="CPU処理エラー："+error.message;
-      render();
-    }
-  },Math.max(250,950-cpuLevel*30));
-}
-
-/* 結果 */
-function showResult(){
-  if(!game||resultShown)return;
-  resultShown=true;
-  cpuBusy=false;
-  clearTimeout(cpuTimer);
-
-  const result=game.result||{};
-  $("resultTitle").textContent=
-    result.type==="draw"?"流局":
-    result.type==="tsumo"?"ツモ和了":"ロン和了";
-
-  $("resultMessage").textContent=
-    result.winner!==undefined&&result.winner!==null
-      ?game.players[result.winner].name+"が和了しました。"
-      :"流局しました。";
-
-  const rows=$("resultRows");
-  rows.innerHTML="";
-
-  game.players
-    .map((player,index)=>({player,index}))
-    .sort((a,b)=>b.player.score-a.player.score)
-    .forEach((entry,index)=>{
-      const row=document.createElement("div");
-      row.className="result-row";
-
-      const name=document.createElement("span");
-      name.textContent=(index+1)+"位　"+entry.player.name;
-
-      const score=document.createElement("strong");
-      score.textContent=entry.player.score.toLocaleString()+"点";
-
-      row.append(name,score);
-      rows.append(row);
-    });
-
-  $("nextBtn").classList.toggle("hidden",!!game.matchEnded);
-  showScreen("resultScreen");
-}
-
-/* 次局 */
-function nextHand(){
-  try{
-    const continued=MahjongGame.nextHand(game);
-    if(!continued){
-      game.matchEnded=true;
-      $("resultTitle").textContent="対局終了";
-      $("resultMessage").textContent="全局が終了しました。最終順位です。";
-      $("nextBtn").classList.add("hidden");
-      showResult();
-      return;
-    }
-
-    selected=-1;
-    cpuBusy=false;
-    resultShown=false;
-    showScreen("game");
-    render();
-    if(game.turn!==0)runCPU();
-  }catch(error){
-    alert("次の局へ進めません："+error.message);
-  }
-}
-
-/* 対局開始 */
-function startGame(){
-  if(!window.MahjongRule||!window.MahjongAI||!window.MahjongGame){
-    alert("mahjong-rule.js、mahjong-ai.js、mahjong.jsを同じフォルダに置いてください。");
-    return;
-  }
-
-  try{
+  try {
     clearTimeout(cpuTimer);
-    cpuLevel=Number($("difficulty").value);
-
-    game=MahjongGame.create({
+    game = MahjongGame.create({
       mode,
-      difficulty:aiTier(cpuLevel),
-      redDora:$("redDora").value==="yes"
+      difficulty:Number($("difficulty").value),
+      redDora:$("redDora").value === "yes"
     });
 
-    selected=-1;
-    cpuBusy=false;
-    resultShown=false;
+    selected = -1;
+    cpuBusy = false;
+    lastResultShown = false;
 
-    /* 親の配牌14枚目を右端へ */
-    moveDrawnTileToRight(game.players[0]);
+    $("menu").classList.remove("active");
+    $("resultScreen").classList.remove("active");
+    $("game").classList.add("active");
 
-    showScreen("game");
+    $("modeLabel").textContent =
+      mode === "sanma" ? "三人東風戦" :
+      mode === "tonpu" ? "四人東風戦" : "四人半荘戦";
+
+    $("notice").textContent = "対局開始！あなたの手番です。";
     render();
-    if(game.turn!==0)runCPU();
-  }catch(error){
-    alert("対局開始エラー："+error.message);
+  } catch (error) {
+    alert("対局開始エラー：" + error.message);
     console.error(error);
   }
 }
 
-/* ボタン */
-$("startBtn").addEventListener("click",startGame);
+/* -----------------------------
+   DISPLAY HELPERS
+----------------------------- */
 
-$("exitBtn").addEventListener("click",()=>{
-  if(confirm("対局を終了してメニューに戻りますか？")){
-    clearTimeout(cpuTimer);
-    game=null;
-    showScreen("menu");
+function roundName() {
+  if (!game) return "";
+  const winds = ["東","南","西","北"];
+  const wind = winds[Math.min(game.roundWind || 0,3)];
+  return wind + ((game.handNumber || 0) + 1) + "局";
+}
+
+function seatName(index) {
+  const winds = ["東","南","西","北"];
+  if (!game) return "";
+  const offset = (index - game.dealer + game.count) % game.count;
+  return winds[offset] + "家";
+}
+
+function renderOpponents() {
+  const root = $("opponents");
+  root.innerHTML = "";
+
+  for (let i = 1; i < game.count; i++) {
+    const p = game.players[i];
+    const box = document.createElement("div");
+    box.className = "player-box";
+    if (game.turn === i) box.classList.add("active-player");
+
+    const info = document.createElement("div");
+    info.className = "player-info";
+
+    const name = document.createElement("div");
+    name.className = "player-name";
+    name.textContent = p.name + "（" + seatName(i) + "）";
+
+    const score = document.createElement("div");
+    score.className = "player-score";
+    score.textContent = p.score.toLocaleString() + "点";
+
+    info.append(name, score);
+
+    const meta = document.createElement("div");
+    meta.className = "player-meta";
+    meta.textContent =
+      (p.riichi ? "リーチ中" : "通常") +
+      " / 副露 " + (p.melds || []).length + "組";
+
+    const backs = document.createElement("div");
+    backs.className = "back-hand";
+    const concealedCount = p.hand.length;
+
+    for (let n = 0; n < concealedCount; n++) {
+      const back = document.createElement("span");
+      back.className = "back-tile";
+      backs.appendChild(back);
+    }
+
+    const melds = document.createElement("div");
+    melds.className = "meld-area";
+    renderMelds(melds, p.melds);
+
+    const river = document.createElement("div");
+    river.className = "river";
+    renderRiver(river, p.river);
+
+    box.append(info, meta, backs, melds, river);
+    root.appendChild(box);
   }
-});
+}
 
-$("sortBtn").addEventListener("click",()=>{
-  if(!game)return;
-  const player=game.players[0];
-  const drawn=player.lastDraw;
-  sortPlayerHand(player);
-  if(drawn){
-    const index=player.hand.indexOf(drawn);
-    if(index>=0){
-      player.hand.splice(index,1);
-      player.hand.push(drawn);
+function render() {
+  if (!game) return;
+
+  const me = game.players[0];
+
+  $("roundLabel").textContent = roundName();
+  $("centerRound").textContent = roundName();
+  $("wallLabel").textContent = "残り " + game.wall.length + "枚";
+  $("centerWall").textContent = "牌山 " + game.wall.length + "枚";
+  $("centerHonba").textContent = game.honba + "本場";
+  $("centerPoints").textContent = "供託 " + game.kyotaku;
+  $("turnLabel").textContent =
+    game.turn === 0 ? "あなたの番" : game.players[game.turn].name + "の番";
+
+  $("myName").textContent = me.name + "（" + seatName(0) + "）";
+  $("myWind").textContent =
+    (me.riichi ? "リーチ中" : "通常") +
+    (me.doubleRiichi ? " / ダブルリーチ" : "");
+  $("myScore").textContent = me.score.toLocaleString() + "点";
+
+  $("doraLabel").textContent = "ドラ表示 " +
+    (game.doraIndicators || []).map(id => MahjongRule.tile.name(id)).join(" ");
+
+  $("doraTiles").innerHTML = "";
+  (game.doraIndicators || []).forEach(id => {
+    $("doraTiles").appendChild(makeTile(id,{discarded:true}));
+  });
+
+  renderOpponents();
+  renderRiver($("myRiver"),me.river);
+  renderMelds($("myMelds"),me.melds);
+
+  const hand = $("hand");
+  hand.innerHTML = "";
+
+  me.hand.forEach((tile,index) => {
+    const el = makeTile(tile,{
+      clickable:true,
+      selected:index === selected,
+      index
+    });
+    if(index>0 && Math.floor(tileId(tile)/9)!==Math.floor(tileId(me.hand[index-1])/9)) el.classList.add("gap-before");
+    hand.appendChild(el);
+  });
+
+  const isMyTurn = game.turn === 0 && game.currentPhase === "discard" && !cpuBusy;
+  const isClaim = game.currentPhase === "claim" && game.currentDiscard &&
+    game.currentDiscard.player !== 0 && !cpuBusy;
+
+  const canRiichi = isMyTurn && MahjongGame.canRiichi(game,0);
+  const canTsumo = isMyTurn && MahjongGame.canTsumo(game,0);
+  const canRon = isClaim && MahjongGame.canRon(game,0);
+  const canChi = isClaim && MahjongGame.canChi(game,0);
+  const canPon = isClaim && MahjongGame.canPon(game,0);
+  const setAction = (id,show,disabled=false) => {
+    const button = $(id);
+    button.classList.toggle("visible",!!show);
+    button.disabled = !!disabled;
+  };
+  setAction("discardBtn",isMyTurn,false);
+  setAction("riichiBtn",canRiichi);
+  setAction("tsumoBtn",canTsumo);
+  setAction("ronBtn",canRon);
+  setAction("chiBtn",canChi);
+  setAction("ponBtn",canPon);
+
+  const counts = MahjongRule.counts(me.hand);
+  const ankanId = counts.findIndex(n => n === 4);
+  setAction("ankanBtn",isMyTurn && ankanId>=0 && typeof MahjongGame.ankan==="function");
+
+  const kakanId = me.melds.find(m => m.type === "pon" && m.open &&
+    me.hand.some(t => tileId(t) === m.tiles[0]));
+  setAction("kakanBtn",isMyTurn && !!kakanId && typeof MahjongGame.kakan==="function");
+
+  setAction("nukiBtn",isMyTurn && mode === "sanma" && me.hand.some(t => tileId(t) === 30));
+
+  const hasClaim = canRon || canChi || canPon;
+  setAction("passBtn",isClaim && hasClaim);
+  setAction("sortBtn",me.hand.length>0);
+  $("handCount").textContent = me.hand.length + "枚";
+
+  $("detail").textContent =
+    "手牌：" + me.hand.length + "枚\n" +
+    "副露：" + me.melds.length + "組\n" +
+    "リーチ：" + (me.riichi ? "宣言済み" : "未宣言") + "\n" +
+    "供託：" + game.kyotaku + "本\n" +
+    "残り牌山：" + game.wall.length + "枚";
+
+  renderLog();
+}
+
+function renderLog() {
+  const root = $("log");
+  root.innerHTML = "";
+
+  (game.history || []).slice(0,25).forEach(item => {
+    const row = document.createElement("div");
+    row.className = "log-row";
+    row.textContent = "・" + item.message;
+    root.appendChild(row);
+  });
+}
+
+/* -----------------------------
+   HUMAN ACTIONS
+----------------------------- */
+
+function discardTile() {
+  if (!game || cpuBusy || game.turn !== 0) return;
+
+  const me = game.players[0];
+  if (selected < 0) selected = me.hand.length - 1;
+
+  try {
+    MahjongGame.discard(game,0,selected);
+    selected = -1;
+    $("notice").textContent = "打牌しました。";
+    render();
+    resolveClaimsAfterDiscard();
+  } catch (error) {
+    $("notice").textContent = error.message;
+  }
+}
+
+function riichi() {
+  try {
+    MahjongGame.riichi(game,0);
+    $("notice").textContent = "リーチ！宣言牌を打牌してください。";
+    render();
+  } catch (error) {
+    $("notice").textContent = error.message;
+  }
+}
+
+function tsumo() {
+  try {
+    MahjongGame.tsumo(game,0);
+    showResult();
+  } catch (error) {
+    $("notice").textContent = error.message;
+  }
+}
+
+function ron() {
+  try {
+    MahjongGame.ron(game,0);
+    showResult();
+  } catch (error) {
+    $("notice").textContent = error.message;
+  }
+}
+
+function callPon() {
+  if (!game || !MahjongGame.canPon(game,0)) return;
+
+  const id = game.currentDiscard.tile.id;
+  const used = game.players[0].hand
+    .filter(t => tileId(t) === id)
+    .slice(0,2)
+    .map(t => tileId(t));
+
+  try {
+    MahjongGame.call(game,0,"pon",used);
+    selected = -1;
+    $("notice").textContent = "ポン！打牌してください。";
+    render();
+  } catch (error) {
+    $("notice").textContent = error.message;
+  }
+}
+
+function callChi() {
+  if (!game || !MahjongGame.canChi(game,0)) return;
+
+  const id = game.currentDiscard.tile.id;
+  const c = MahjongRule.counts(game.players[0].hand);
+  const rank = id % 9;
+
+  const options = [
+    rank >= 2 ? [id-2,id-1] : null,
+    rank >= 1 && rank <= 7 ? [id-1,id+1] : null,
+    rank <= 6 ? [id+1,id+2] : null
+  ].filter(Boolean).filter(pair => c[pair[0]] > 0 && c[pair[1]] > 0);
+
+  if (!options.length) return;
+
+  let chosen = options[0];
+
+  if (options.length > 1) {
+    const labels = options.map((pair,i) =>
+      (i+1) + "： " + pair.map(x => MahjongRule.tile.name(x)).join("・")
+    ).join("\n");
+    const answer = prompt("使用する牌の組み合わせを選択してください。\n" + labels,"1");
+    const index = Number(answer) - 1;
+    if (!Number.isInteger(index) || !options[index]) return;
+    chosen = options[index];
+  }
+
+  try {
+    MahjongGame.call(game,0,"chi",chosen);
+    selected = -1;
+    $("notice").textContent = "チー！打牌してください。";
+    render();
+  } catch (error) {
+    $("notice").textContent = error.message;
+  }
+}
+
+function ankan() {
+  const counts = MahjongRule.counts(game.players[0].hand);
+  const id = counts.findIndex(n => n === 4);
+  if (id < 0) return;
+
+  try {
+    MahjongGame.ankan(game,0,id);
+    $("notice").textContent = "暗槓しました。嶺上牌を引きました。";
+    render();
+  } catch (error) {
+    $("notice").textContent = error.message;
+  }
+}
+
+function kakan() {
+  const meld = game.players[0].melds.find(m =>
+    m.type === "pon" && m.open &&
+    game.players[0].hand.some(t => tileId(t) === m.tiles[0])
+  );
+  if (!meld) return;
+
+  try {
+    MahjongGame.kakan(game,0,meld.tiles[0]);
+    $("notice").textContent = "加槓しました。";
+    render();
+  } catch (error) {
+    $("notice").textContent = error.message;
+  }
+}
+
+function nuki() {
+  const index = game.players[0].hand.findIndex(t => tileId(t) === 30);
+  if (index < 0) return;
+
+  try {
+    MahjongGame.nuki(game,0,index);
+    $("notice").textContent = "北抜きしました。";
+    render();
+  } catch (error) {
+    $("notice").textContent = error.message;
+  }
+}
+
+function passClaim() {
+  if (!game || game.currentPhase !== "claim") return;
+  MahjongGame.nextTurn(game);
+  $("notice").textContent = "見送りました。";
+  render();
+  runCPU();
+}
+
+/* -----------------------------
+   CPU CLAIMS
+----------------------------- */
+
+function resolveClaimsAfterDiscard() {
+  if (!game || game.ended) return;
+
+  const discard = game.currentDiscard;
+  if (!discard) return;
+
+  // CPU ron has priority over calls.
+  for (let i = 1; i < game.count; i++) {
+    if (i === discard.player) continue;
+    if (MahjongGame.canRon(game,i)) {
+      try {
+        MahjongGame.ron(game,i);
+        showResult();
+        return;
+      } catch (error) {
+        console.warn(error);
+      }
     }
   }
-  selected=-1;
+
+  // CPU call decisions are conservative: pon if available.
+  for (let i = 1; i < game.count; i++) {
+    if (i === discard.player) continue;
+
+    if (MahjongGame.canPon(game,i) && game.difficulty >= 2) {
+      const id = discard.tile.id;
+      const used = game.players[i].hand
+        .filter(t => tileId(t) === id)
+        .slice(0,2)
+        .map(t => tileId(t));
+
+      try {
+        MahjongGame.call(game,i,"pon",used);
+        $("notice").textContent = game.players[i].name + "がポンしました。";
+        render();
+        runCPU();
+        return;
+      } catch (error) {
+        console.warn(error);
+      }
+    }
+  }
+
+  MahjongGame.nextTurn(game);
+  runCPU();
+}
+
+/* -----------------------------
+   CPU TURN
+----------------------------- */
+
+function runCPU() {
+  if (!game || game.ended || cpuBusy) return;
+
+  if (game.currentPhase === "ended") {
+    showResult();
+    return;
+  }
+
+  if (game.turn === 0) {
+    try {
+      if (game.currentPhase === "draw") {
+        MahjongGame.draw(game,0);
+      }
+      if (game.ended) {
+        showResult();
+        return;
+      }
+      $("notice").textContent = "あなたの番です。牌を選んでください。";
+      render();
+    } catch (error) {
+      $("notice").textContent = error.message;
+    }
+    return;
+  }
+
+  cpuBusy = true;
+  const playerIndex = game.turn;
+  const player = game.players[playerIndex];
+
+  $("notice").textContent = player.name + "が考えています……";
   render();
-});
 
-$("clearBtn").addEventListener("click",()=>{
-  selected=-1;
-  render();
-});
+  let speed = 800;
+  try {
+    speed = MahjongAI.profile(game.difficulty).speed || 800;
+  } catch (_) {}
 
-$("nextBtn").addEventListener("click",nextHand);
-$("againBtn").addEventListener("click",startGame);
+  cpuTimer = setTimeout(() => {
+    if (!game || game.ended) {
+      cpuBusy = false;
+      return;
+    }
 
-$("menuBtn").addEventListener("click",()=>{
+    try {
+      if (game.currentPhase === "draw") {
+        MahjongGame.draw(game,playerIndex);
+      }
+
+      if (game.ended) {
+        cpuBusy = false;
+        showResult();
+        return;
+      }
+
+      if (MahjongGame.canTsumo(game,playerIndex)) {
+        MahjongGame.tsumo(game,playerIndex);
+        cpuBusy = false;
+        showResult();
+        return;
+      }
+
+      const index = MahjongAI.chooseDiscard({
+        hand:player.hand,
+        melds:player.melds,
+        state:game,
+        playerIndex,
+        difficulty:game.difficulty
+      });
+
+      MahjongGame.discard(game,playerIndex,index);
+      cpuBusy = false;
+
+      // If the human can ron, wait for the user's decision.
+      if (game.currentDiscard &&
+          game.currentDiscard.player !== 0 &&
+          MahjongGame.canRon(game,0)) {
+        $("notice").textContent = "ロンできます！";
+        render();
+        return;
+      }
+
+      // Human call opportunity.
+      if (game.currentDiscard &&
+          game.currentDiscard.player !== 0 &&
+          (MahjongGame.canPon(game,0) || MahjongGame.canChi(game,0))) {
+        $("notice").textContent = "鳴くことができます。鳴くか見送ってください。";
+        render();
+        return;
+      }
+
+      MahjongGame.nextTurn(game);
+      render();
+      runCPU();
+    } catch (error) {
+      cpuBusy = false;
+      $("notice").textContent = "CPU処理エラー：" + error.message;
+      console.error(error);
+    }
+  },speed);
+}
+
+/* -----------------------------
+   RESULT
+----------------------------- */
+
+function showResult() {
+  if (!game || lastResultShown) return;
+  lastResultShown = true;
+  cpuBusy = false;
   clearTimeout(cpuTimer);
-  game=null;
-  showScreen("menu");
+
+  $("game").classList.remove("active");
+  $("resultScreen").classList.add("active");
+
+  const result = game.result || {};
+  const players = game.players;
+
+  if (result.type === "draw") {
+    $("resultTitle").textContent = "流局";
+    $("resultMessage").textContent =
+      "テンパイ：" + (result.tenpai || []).map(i => players[i].name).join("、");
+  } else if (result.type === "tsumo" || result.type === "ron") {
+    const winner = players[result.winner];
+    $("resultTitle").textContent = winner.name + "の和了";
+    $("resultMessage").textContent =
+      result.type === "tsumo" ? "ツモ和了" : "ロン和了";
+
+    const score = result.score && result.score.score;
+    if (score) {
+      $("resultMessage").textContent +=
+        "　" + (score.han || "") + "翻 " + (score.fu || "") + "符";
+    }
+  } else {
+    $("resultTitle").textContent = "対局終了";
+    $("resultMessage").textContent = "";
+  }
+
+  $("finalScore").textContent =
+    "あなたの持ち点：" + players[0].score.toLocaleString() + "点";
+
+  $("resultDetail").innerHTML = "";
+  players.forEach((player,index) => {
+    const row = document.createElement("div");
+    row.className = "result-row";
+
+    const name = document.createElement("span");
+    name.textContent = (index+1) + "位候補　" + player.name;
+
+    const score = document.createElement("strong");
+    score.textContent = player.score.toLocaleString() + "点";
+
+    row.append(name,score);
+    $("resultDetail").appendChild(row);
+  });
+
+  const canContinue = !game.matchEnded;
+  $("nextHand").classList.toggle("hidden",!canContinue);
+  if (!canContinue) $("resultMessage").textContent += "　対局終了です。";
+}
+
+function continueNextHand() {
+  if (!game || !game.ended) return;
+
+  try {
+    const continued = MahjongGame.nextHand(game);
+    if (!continued) {
+      game.matchEnded = true;
+      $("nextHand").classList.add("hidden");
+      $("resultMessage").textContent += "　全局終了しました。";
+      return;
+    }
+
+    selected = -1;
+    cpuBusy = false;
+    lastResultShown = false;
+
+    $("resultScreen").classList.remove("active");
+    $("game").classList.add("active");
+    $("notice").textContent = "次の局を開始します。";
+    render();
+    runCPU();
+  } catch (error) {
+    alert("次の局へ進めません：" + error.message);
+  }
+}
+
+/* -----------------------------
+   BUTTON EVENTS
+----------------------------- */
+
+$("start").addEventListener("click",startGame);
+$("discardBtn").addEventListener("click",discardTile);
+$("riichiBtn").addEventListener("click",riichi);
+$("tsumoBtn").addEventListener("click",tsumo);
+$("ronBtn").addEventListener("click",ron);
+$("chiBtn").addEventListener("click",callChi);
+$("ponBtn").addEventListener("click",callPon);
+$("ankanBtn").addEventListener("click",ankan);
+$("kakanBtn").addEventListener("click",kakan);
+$("nukiBtn").addEventListener("click",nuki);
+$("passBtn").addEventListener("click",passClaim);
+$("nextHand").addEventListener("click",continueNextHand);
+$("again").addEventListener("click",startGame);
+
+$("sortBtn").addEventListener("click",() => {
+  if (!game) return;
+  game.players[0].hand.sort((a,b) =>
+    tileId(a)-tileId(b) || Number(a.red)-Number(b.red)
+  );
+  selected = -1;
+  render();
 });
 
-window.addEventListener("error",event=>{
-  console.error("GATE MAHJONG ERROR:",event.message);
+$("back").addEventListener("click",() => {
+  if (!confirm("対局を終了してメニューに戻りますか？")) return;
+  clearTimeout(cpuTimer);
+  game = null;
+  cpuBusy = false;
+  $("game").classList.remove("active");
+  $("menu").classList.add("active");
+});
+
+$("resultMenu").addEventListener("click",() => {
+  clearTimeout(cpuTimer);
+  game = null;
+  cpuBusy = false;
+  $("resultScreen").classList.remove("active");
+  $("menu").classList.add("active");
+});
+
+/* -----------------------------
+   ENGINE CHECK
+----------------------------- */
+
+window.addEventListener("load",() => {
+  const missing = [];
+  if (typeof MahjongRule === "undefined") missing.push("mahjong-rule.js");
+  if (typeof MahjongAI === "undefined") missing.push("mahjong-ai.js");
+  if (typeof MahjongGame === "undefined") missing.push("mahjong.js");
+
+  if (missing.length) {
+    $("notice").textContent = "読み込みエラー：" + missing.join(" / ");
+    console.error("Missing engine files:",missing);
+  }
 });
 </script>
 </body>
